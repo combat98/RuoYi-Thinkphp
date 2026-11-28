@@ -1,0 +1,56 @@
+name: Backend checks
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test-only
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost --password=test-only"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      RUOYI_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306
+      RUOYI_TEST_MYSQL_USER: root
+      RUOYI_TEST_MYSQL_PASSWORD: test-only
+    strategy:
+      matrix:
+        php: ['8.2', '8.4']
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, pdo_sqlite, mbstring, gd, curl, zip, dom, xml, xmlreader, xmlwriter, pcntl
+          coverage: none
+      - name: Install Redis for isolated regression instances
+        run: sudo apt-get update && sudo apt-get install -y redis-server
+      - name: Install locked dependencies
+        run: composer install --no-interaction --prefer-dist
+      - run: composer validate --strict --no-check-publish
+      - run: composer check-platform-reqs
+      - run: composer lint
+      - run: composer test

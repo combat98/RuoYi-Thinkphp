@@ -1,0 +1,21 @@
+RuoYi-ThinkPHP
+Copyright (c) 2024-2026 RuoYi-ThinkPHP Contributors
+
+本仓库在以下开源项目基础上开发，保留其原有版权与许可证声明：
+
+1. RuoYi / RuoYi-Vue
+   - License: MIT
+   - Copyright (c) 2018 RuoYi
+   - 详见 ruoyi-ui/LICENSE
+
+2. ThinkPHP
+   - License: Apache License 2.0
+   - Copyright © 2006-2025 by ThinkPHP (http://thinkphp.cn)
+   - 详见 backend/LICENSE.txt
+
+3. shadcn-vue-admin
+   - License: MIT
+   - Copyright (c) Whbbit1999 / Sat Naing（上游 shadcn-admin）
+   - 详见 shadcn-vue/LICENSE、shadcn-vue/LICENSE-shadcn-admin
+
+本项目自身代码默认采用根目录 LICENSE（MIT）。使用第三方依赖时，请同时遵守对应包的许可证。

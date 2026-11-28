@@ -1,0 +1,22 @@
+<view class="app-tabbar">
+  <t-tab-bar
+    class="app-tabbar__bar"
+    value="{{selected}}"
+    bind:change="onChange"
+    theme="normal"
+    shape="normal"
+    split="{{false}}"
+    bordered
+    fixed
+    safeAreaInsetBottom
+  >
+    <t-tab-bar-item
+      wx:for="{{list}}"
+      wx:key="value"
+      value="{{item.value}}"
+      icon="{{selected === item.value ? item.iconActive : item.icon}}"
+    >
+      {{item.text}}
+    </t-tab-bar-item>
+  </t-tab-bar>
+</view>

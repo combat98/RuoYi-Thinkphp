@@ -1,0 +1,19 @@
+{
+  "name": "ruoyi-thinkphp-miniprogram",
+  "version": "1.0.0",
+  "description": "RuoYi ThinkPHP 微信小程序",
+  "scripts": {
+    "build:npm": "node ./scripts/build-npm.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "tdesign-miniprogram": "^1.16.0"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^4.1.3",
+    "typescript": "^5.9.3"
+  }
+}

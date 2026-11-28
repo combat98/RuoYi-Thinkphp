@@ -1,0 +1,34 @@
+name: Admin Shadcn checks
+
+on:
+  push:
+    paths:
+      - 'admin-shadcn/**'
+      - '.github/workflows/admin-shadcn.yml'
+  pull_request:
+    paths:
+      - 'admin-shadcn/**'
+      - '.github/workflows/admin-shadcn.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-shadcn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: admin-shadcn/pnpm-lock.yaml
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test:run
+      - run: pnpm build

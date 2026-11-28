@@ -1,0 +1,14 @@
+<?php
+declare(strict_types=1);
+
+namespace app\modules\monitor\model;
+
+use app\core\BaseModel;
+
+class SysOperLog extends BaseModel
+{
+    protected $name = 'sys_oper_log';
+    protected $pk = 'oper_id';
+    protected $createTime = 'oper_time';
+    protected $updateTime = false;
+}

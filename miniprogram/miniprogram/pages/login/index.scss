@@ -1,0 +1,126 @@
+.login {
+  box-sizing: border-box;
+  height: 100vh;
+  background: #ffffff;
+}
+
+.login__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 56rpx;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(16rpx);
+  transition: opacity 360ms ease, transform 360ms ease;
+}
+
+.login__main.is-ready {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.login__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 30rpx;
+  background: #07c160;
+  box-shadow: none;
+  filter: none;
+}
+
+.login__mark-letter {
+  color: #fff;
+  font-size: 58rpx;
+  font-weight: 800;
+  line-height: 1;
+  font-family: 'Avenir Next', 'PingFang SC', 'Helvetica Neue', sans-serif;
+}
+
+.login__name {
+  margin-top: 28rpx;
+  color: #14233d;
+  font-size: 60rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  line-height: 1.1;
+  font-family: 'Avenir Next', 'PingFang SC', 'Helvetica Neue', sans-serif;
+}
+
+.login__desc {
+  margin-top: 12rpx;
+  color: #8a98b0;
+  font-size: 26rpx;
+}
+
+.login__action {
+  width: 100%;
+  margin-top: 72rpx;
+}
+
+.login__btn {
+  --td-button-primary-bg-color: #07c160;
+  --td-button-primary-border-color: #07c160;
+  --td-button-primary-active-bg-color: #06ad56;
+  --td-button-primary-active-border-color: #06ad56;
+  --td-button-primary-disabled-bg: rgba(7, 193, 96, 0.45);
+  --td-button-primary-disabled-border-color: rgba(7, 193, 96, 0.45);
+  --td-button-border-radius: 22rpx;
+  --td-button-font-weight: 700;
+  --td-button-primary-shadow: none;
+  box-shadow: none !important;
+}
+
+.login__btn-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.login__btn-inner :deep(.t-icon),
+.login__btn-inner .t-icon {
+  box-shadow: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+.login__agree {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  margin-top: 28rpx;
+}
+
+.login__check {
+  --td-checkbox-icon-size: 34rpx;
+  --td-checkbox-bg-color: transparent;
+  transform: scale(0.92);
+}
+
+.login__agree-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: #9aa6bb;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.login__link {
+  color: #2f6bdf;
+}

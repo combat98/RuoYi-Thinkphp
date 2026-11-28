@@ -1,0 +1,195 @@
+.home {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: #f3f6fb;
+  padding-bottom: calc(176rpx + env(safe-area-inset-bottom));
+}
+
+.home__hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28rpx 36rpx 72rpx;
+  color: #fff;
+  background: linear-gradient(145deg, #2a62d4 0%, #3478ef 48%, #2aa87a 100%);
+}
+
+.home__hero-glow {
+  position: absolute;
+  width: 360rpx;
+  height: 360rpx;
+  right: -80rpx;
+  top: -120rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 68%);
+  pointer-events: none;
+}
+
+.home__hero-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home__brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.home__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+}
+
+.home__mark text {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 800;
+  font-family: 'Avenir Next', 'PingFang SC', sans-serif;
+}
+
+.home__brand {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 30rpx;
+  font-weight: 800;
+  letter-spacing: 0.5rpx;
+  font-family: 'Avenir Next', 'PingFang SC', sans-serif;
+}
+
+.home__avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 22rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.home__hello {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 36rpx;
+  font-size: 44rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.5rpx;
+}
+
+.home__sub {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 12rpx;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 24rpx;
+}
+
+.home__body {
+  position: relative;
+  z-index: 2;
+  margin-top: -40rpx;
+  padding: 0 28rpx;
+}
+
+.home__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 28rpx 8rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  border: 1rpx solid #e7eef8;
+  box-shadow: none;
+}
+
+.home__metric {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.home__metric + .home__metric::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12rpx;
+  bottom: 12rpx;
+  width: 1rpx;
+  background: #edf1f7;
+}
+
+.home__metric-value {
+  font-size: 40rpx;
+  font-weight: 800;
+  line-height: 1.1;
+  font-family: 'Avenir Next', 'PingFang SC', sans-serif;
+}
+
+.home__metric-label {
+  color: #8a98b0;
+  font-size: 22rpx;
+}
+
+.home__section {
+  margin-top: 28rpx;
+}
+
+.home__section-title {
+  display: block;
+  margin: 0 4rpx 16rpx;
+  color: #1c3358;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.home__panel {
+  background: #fff;
+  border-radius: 20rpx;
+  border: 1rpx solid #e7eef8;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.home__row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid #f0f3f8;
+}
+
+.home__row:last-child {
+  border-bottom: none;
+}
+
+.home__row:active {
+  background: #f8fafc;
+}
+
+.home__row-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.home__row-title {
+  color: #1c3358;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.home__row-note {
+  color: #9aa6bb;
+  font-size: 22rpx;
+}

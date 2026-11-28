@@ -1,0 +1,65 @@
+/**
+ * Wot Design Uni 主题 Token（二开改这里即可全局换肤）
+ */
+$wot-color-theme: #4D80F0;
+$wot-color-theme-light: #EEF3FE;
+$wot-color-success: #34D19D;
+$wot-color-wechat: #07C160;
+$wot-color-warning: #F0883A;
+$wot-color-danger: #FA4350;
+$wot-color-bg: #F7F8FA;
+$wot-color-white: #FFFFFF;
+$wot-color-title: #262626;
+$wot-color-content: #595959;
+$wot-color-secondary: #8C8C8C;
+$wot-color-border: #F0F0F0;
+$wot-radius-card: 24rpx; // 12px = 24rpx
+
+/* uni-app 内置常用样式变量同步 */
+$uni-color-primary: $wot-color-theme;
+$uni-color-success: $wot-color-success;
+$uni-color-warning: $wot-color-warning;
+$uni-color-error: $wot-color-danger;
+
+$uni-text-color: $wot-color-title;
+$uni-text-color-inverse: #FFFFFF;
+$uni-text-color-grey: $wot-color-secondary;
+$uni-text-color-placeholder: #BFBFBF;
+$uni-text-color-disable: #C0C0C0;
+
+$uni-bg-color: $wot-color-white;
+$uni-bg-color-grey: $wot-color-bg;
+$uni-bg-color-hover: #FAFAFA;
+$uni-bg-color-mask: rgba(0, 0, 0, 0.45);
+
+$uni-border-color: $wot-color-border;
+
+$uni-font-size-sm: 24rpx;
+$uni-font-size-base: 28rpx;
+$uni-font-size-lg: 32rpx;
+
+$uni-img-size-sm: 40rpx;
+$uni-img-size-base: 52rpx;
+$uni-img-size-lg: 80rpx;
+
+$uni-border-radius-sm: 8rpx;
+$uni-border-radius-base: 16rpx;
+$uni-border-radius-lg: 24rpx;
+$uni-border-radius-circle: 50%;
+
+$uni-spacing-row-sm: 10rpx;
+$uni-spacing-row-base: 20rpx;
+$uni-spacing-row-lg: 30rpx;
+
+$uni-spacing-col-sm: 8rpx;
+$uni-spacing-col-base: 16rpx;
+$uni-spacing-col-lg: 24rpx;
+
+$uni-opacity-disabled: 0.3;
+
+$uni-color-title: $wot-color-title;
+$uni-font-size-title: 40rpx;
+$uni-color-subtitle: $wot-color-content;
+$uni-font-size-subtitle: 32rpx;
+$uni-color-paragraph: $wot-color-content;
+$uni-font-size-paragraph: 28rpx;

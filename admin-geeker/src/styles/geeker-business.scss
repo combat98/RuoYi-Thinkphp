@@ -1,0 +1,167 @@
+/* 业务页复用 Geeker 的 card、table-box 和 ProTable，局部布局不覆盖主题。 */
+.geeker-page {
+  min-width: 0;
+  min-height: 0;
+}
+.geeker-table-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+.geeker-query {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0 20px;
+  width: 100%;
+  .el-form-item {
+    display: flex;
+    min-width: 0;
+    margin-right: 0;
+    margin-bottom: 18px;
+  }
+  .el-form-item__label {
+    flex-shrink: 0;
+    padding-right: 12px;
+  }
+  .el-form-item__content {
+    flex: 1;
+    min-width: 0;
+    > .el-input,
+    > .el-select,
+    > .el-date-editor {
+      width: 100%;
+    }
+  }
+  .geeker-query-actions {
+    justify-self: end;
+    .el-form-item__content {
+      justify-content: flex-end;
+    }
+  }
+}
+.geeker-page-scroll {
+  height: 100%;
+  overflow: auto;
+  > .el-row {
+    row-gap: 18px;
+  }
+}
+.geeker-panel {
+  height: 100%;
+  margin-bottom: 10px;
+}
+.geeker-panel-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  > .el-button {
+    margin-left: auto;
+  }
+}
+.geeker-form-drawer {
+  .el-drawer__body {
+    padding-top: 10px;
+    overflow: auto;
+  }
+  .el-form-item__label {
+    // 四字标签、必填星号和冒号共同留足空间，兼容原有 80px 标签配置。
+    min-width: 100px;
+    white-space: nowrap;
+  }
+  .el-form-item__content > .el-select,
+  .el-form-item__content > .el-input-number,
+  .el-form-item__content > .el-tree-select {
+    width: 100%;
+  }
+}
+.geeker-page .link-type {
+  color: var(--el-color-primary);
+  cursor: pointer;
+}
+.geeker-page .list-group {
+  padding: 0;
+  list-style: none;
+}
+.geeker-page .list-group-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  // 个人信息等列表：图标与文案留出间距
+  .svg-icon {
+    margin-right: 8px;
+    vertical-align: -0.15em;
+  }
+  .pull-right {
+    float: right;
+    color: var(--el-text-color-secondary);
+  }
+}
+.geeker-page .form-header {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (width <= 768px) {
+  .geeker-page.main-box {
+    flex-direction: column;
+    overflow: auto;
+    > .filter {
+      flex-shrink: 0;
+      width: 100%;
+      height: 230px;
+      margin: 0 0 10px;
+    }
+    > .table-box {
+      flex-shrink: 0;
+      min-height: 560px;
+    }
+  }
+  .geeker-query {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .geeker-form-drawer .el-col-12 {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
+.geeker-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.geeker-json {
+  padding: 16px;
+  overflow: auto;
+  line-height: 1.7;
+  color: var(--el-text-color-regular);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+}
+.geeker-form-drawer .tree-border {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 340px;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 6px;
+}
+.geeker-action-footer {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  margin-top: 10px;
+}

@@ -1,0 +1,188 @@
+.mine {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24rpx 28rpx calc(176rpx + env(safe-area-inset-bottom));
+  background: #f3f6fb;
+}
+
+.mine__profile {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx 24rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  border: 1rpx solid #e8eef7;
+  box-shadow: none;
+}
+
+.mine__avatar-btn {
+  position: relative;
+  width: 96rpx;
+  height: 96rpx;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  line-height: 1;
+  flex: none;
+}
+
+.mine__avatar-btn::after {
+  border: none;
+}
+
+.mine__avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 24rpx;
+  background: #e8eef8;
+  box-shadow: none;
+  display: block;
+}
+
+.mine__avatar-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32rpx;
+  line-height: 32rpx;
+  text-align: center;
+  color: #fff;
+  font-size: 18rpx;
+  background: rgba(28, 51, 88, 0.55);
+  border-radius: 0 0 24rpx 24rpx;
+}
+
+.mine__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mine__name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.mine__name-input {
+  flex: 1;
+  min-width: 0;
+  height: 48rpx;
+  padding: 0;
+  color: #1c3358;
+  font-size: 34rpx;
+  font-weight: 700;
+  background: transparent;
+}
+
+.mine__badge {
+  color: #2f6bdf;
+  font-size: 20rpx;
+  padding: 2rpx 12rpx;
+  background: #eef3ff;
+  border-radius: 8rpx;
+  flex: none;
+}
+
+.mine__phone-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 10rpx;
+}
+
+.mine__phone {
+  flex: 1;
+  min-width: 0;
+  color: #5b6b86;
+  font-size: 24rpx;
+}
+
+.mine__phone-btn {
+  margin: 0;
+  padding: 0 16rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  color: #2f6bdf;
+  font-size: 22rpx;
+  background: #eef3ff;
+  border-radius: 10rpx;
+  border: none;
+  flex: none;
+}
+
+.mine__phone-btn::after {
+  border: none;
+}
+
+.mine__uid {
+  display: block;
+  margin-top: 8rpx;
+  color: #9aa6bb;
+  font-size: 22rpx;
+}
+
+.mine__hint {
+  margin: 16rpx 8rpx 0;
+  color: #9aa6bb;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.mine__panel {
+  margin-top: 20rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  border: 1rpx solid #e8eef7;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.mine__row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid #f0f3f8;
+}
+
+.mine__row:last-child {
+  border-bottom: none;
+}
+
+.mine__row:active {
+  background: #f8fafc;
+}
+
+.mine__row-icon {
+  flex: none;
+  width: 40rpx;
+  height: 40rpx;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.mine__row-icon :deep(.t-icon),
+.mine__row-icon :deep(.t-icon__image),
+.mine__row-title {
+  box-shadow: none;
+}
+
+.mine__row-title {
+  flex: 1;
+  color: #1c3358;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.mine__row-extra {
+  color: #9aa6bb;
+  font-size: 22rpx;
+}
+
+.mine__logout {
+  margin-top: 40rpx;
+}
