@@ -10,9 +10,11 @@
 
 ## 界面预览
 
-三套管理端各截取：登录、首页、用户管理。
+三套管理端各截取：登录、首页、用户管理；另附原生小程序与 UniApp H5 登录页。
 
 ### 1. admin-ruoyi（经典若依 · 5173）
+
+登录入口：http://localhost:5173/login?redirect=/index
 
 **登录**
 
@@ -53,6 +55,30 @@
 **用户管理**
 
 ![shadcn-user](docs/screenshots/ui-shadcn-user.png)
+
+### 4. 原生微信小程序（miniprogram）
+
+微信开发者工具打开 `miniprogram/`，对接后端 `/mp` 接口。
+
+**登录**
+
+![mp-login](docs/screenshots/ui-mp-login.png)
+
+**首页**
+
+![mp-home](docs/screenshots/ui-mp-home.png)
+
+**我的**
+
+![mp-profile](docs/screenshots/ui-mp-profile.png)
+
+### 5. UniApp H5（mobile-uniapp）
+
+H5 登录入口示例：http://localhost:5173/login?redirect=/index（端口以实际 `npm run dev:h5` 为准；与 admin-ruoyi 并行时请错开端口）
+
+**登录**
+
+![uniapp-login](docs/screenshots/ui-uniapp-login.png)
 
 ## 目录结构
 
@@ -148,7 +174,7 @@ npm ci
 npm run build:npm
 ```
 
-用微信开发者工具导入仓库里的 `miniprogram/` 目录。接口地址在 `miniprogram/miniprogram/utils/config.ts`：
+用微信开发者工具导入仓库里的 `miniprogram/` 目录。接口地址在 `miniprogram/miniprogram/utils/config.js`：
 
 - `DEV_BASE_URL` / `PROD_BASE_URL`
 - `CURRENT_ENV = 'develop' | 'release'`（手动切换）
