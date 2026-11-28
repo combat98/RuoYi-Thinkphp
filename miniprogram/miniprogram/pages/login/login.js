@@ -4,7 +4,6 @@ const app = getApp()
 
 Page({
   data: {
-    loginMode: 'wx',
     agreed: true,
     wxLoading: false
   },
@@ -24,17 +23,16 @@ Page({
     })
   },
 
-  onTabChange(e) {
-    this.setData({ loginMode: e?.detail?.value || 'wx' })
-  },
-
-  onAgreeChange(e) {
-    this.setData({ agreed: Boolean(e?.detail?.checked) })
+  /**
+   * 切换用户协议勾选状态
+   */
+  onToggleAgree() {
+    this.setData({ agreed: !this.data.agreed })
   },
 
   checkAgreement() {
     if (!this.data.agreed) {
-      this.showToast('请先阅读并勾选用户协议')
+      this.showToast('请先阅读并勾选用户协议与隐私政策')
       return false
     }
     return true
@@ -64,10 +62,9 @@ Page({
     }
   },
 
-  onSwitchToWx() {
-    this.setData({ loginMode: 'wx' })
-  },
-
+  /**
+   * 游客暂不登录，跳转首页
+   */
   onSkipLogin() {
     wx.switchTab({ url: '/pages/home/home' })
   }

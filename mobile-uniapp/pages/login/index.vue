@@ -1,82 +1,97 @@
 <template>
   <wd-config-provider :theme-vars="themeVars">
     <view class="login-page">
-      <!-- ==================== 品牌展示区 ==================== -->
-      <view class="brand-section">
-        <view class="brand-logo">
-          <wd-icon name="layers" size="56rpx" color="#FFFFFF" />
-        </view>
-        <view class="brand-title">欢迎登录</view>
-        <view class="brand-subtitle">Wot Design Uni 风格小程序基础底座</view>
-      </view>
+      <!-- 顶部环境装饰光晕 -->
+      <view class="bg-orb bg-orb--primary"></view>
+      <view class="bg-orb bg-orb--secondary"></view>
 
-      <!-- ==================== [wd-tabs] 登录方式切换 ==================== -->
-      <view class="login-tabs-wrap">
-        <wd-tabs
-          v-model="loginMode"
-          :slidable-num="10"
-          color="#262626"
-          inactive-color="#595959"
-          :line-width="20"
-          :line-height="3"
-          custom-class="login-wd-tabs"
-        >
-          <!-- 方式 1：微信快捷登录（对接后台 /mp/login） -->
-          <wd-tab title="微信登录" name="wx">
-            <view class="mode-wx">
-              <wd-button
-                type="success"
-                block
-                round
-                :loading="wxLoading"
-                custom-class="btn-wechat"
-                @click="handleWxLogin"
-              >
-                <view class="btn-inner">
-                  <wd-icon name="mobile" size="32rpx" color="#FFFFFF" />
-                  <text>微信一键登录</text>
-                </view>
-              </wd-button>
-              <view class="mode-wx-tip">首次登录将自动创建小程序账号，可稍后绑定手机号</view>
-            </view>
-          </wd-tab>
-
-          <!-- 方式 2：手机号登录（后台暂未开放短信通道） -->
-          <wd-tab title="验证码登录" name="sms">
-            <view class="mode-sms">
-              <view class="mode-wx-tip" style="margin: 48rpx 0 24rpx; text-align: center;">
-                短信登录暂未对接，请使用微信一键登录
-              </view>
-              <view class="sms-submit-wrap">
-                <wd-button type="primary" block round custom-class="btn-primary" @click="loginMode = 'wx'">
-                  切换到微信登录
-                </wd-button>
-              </view>
-            </view>
-          </wd-tab>
-        </wd-tabs>
-      </view>
-
-      <!-- ==================== [wd-checkbox] 协议勾选 ==================== -->
-      <view class="agreement-row">
-        <wd-checkbox
-          v-model="agreed"
-          shape="circle"
-          checked-color="#4D80F0"
-        >
-          <view class="agreement-text">
-            <text>我已阅读并同意 </text>
-            <text class="agreement-link" @click.stop="showAgreement('《用户协议》')">《用户协议》</text>
-            <text> 和 </text>
-            <text class="agreement-link" @click.stop="showAgreement('《隐私政策》')">《隐私政策》</text>
+      <!-- ==================== [SLOT] 品牌视觉主区 ==================== -->
+      <view class="hero-section">
+        <view class="logo-ring">
+          <view class="brand-logo">
+            <wd-icon name="layers" size="60rpx" color="#FFFFFF" />
           </view>
-        </wd-checkbox>
+        </view>
+
+        <view class="brand-badge">
+          <wd-icon name="secured" size="26rpx" color="#4D80F0" />
+          <text>RuoYi-ThinkPHP 官方小程序</text>
+        </view>
+
+        <view class="brand-title">欢迎使用轻舟</view>
+        <view class="brand-subtitle">安全便捷的数字化移动工作台，一键开启高效协同</view>
       </view>
 
-      <!-- ==================== 底部游客模式 ==================== -->
+      <!-- ==================== [SLOT] 核心亮点特性背书卡片 ==================== -->
+      <view class="feature-card">
+        <view class="feature-item">
+          <view class="feature-icon feature-icon--blue">
+            <wd-icon name="secured" size="38rpx" color="#4D80F0" />
+          </view>
+          <view class="feature-title">微信安全认证</view>
+          <view class="feature-desc">官方通道加密授权</view>
+        </view>
+
+        <view class="feature-divider"></view>
+
+        <view class="feature-item">
+          <view class="feature-icon feature-icon--green">
+            <wd-icon name="check-circle-filled" size="38rpx" color="#2BA471" />
+          </view>
+          <view class="feature-title">免密极速登录</view>
+          <view class="feature-desc">告别繁琐短信验证码</view>
+        </view>
+
+        <view class="feature-divider"></view>
+
+        <view class="feature-item">
+          <view class="feature-icon feature-icon--orange">
+            <wd-icon name="cloud" size="38rpx" color="#F0883A" />
+          </view>
+          <view class="feature-title">多端实时同步</view>
+          <view class="feature-desc">业务数据无缝衔接</view>
+        </view>
+      </view>
+
+      <!-- ==================== [SLOT] 微信一键登录主操作区 ==================== -->
+      <view class="action-card">
+        <wd-button
+          type="success"
+          block
+          round
+          :loading="wxLoading"
+          :disabled="wxLoading"
+          custom-class="btn-wechat"
+          @click="handleWxLogin"
+        >
+          <view class="btn-inner">
+            <wd-icon name="chat1" size="36rpx" color="#FFFFFF" />
+            <text>微信一键登录</text>
+          </view>
+        </wd-button>
+
+        <view class="login-tip">首次登录将自动创建账号，可稍后在「我的」绑定手机号</view>
+
+        <!-- 协议单行水平居中对齐 -->
+        <view class="agreement-row">
+          <view class="agreement-box" @click="toggleAgree">
+            <view class="checkbox-box" :class="{ 'checkbox-box--checked': agreed }">
+              <wd-icon v-if="agreed" name="check-bold" size="20rpx" color="#FFFFFF" />
+            </view>
+            <view class="agreement-text">
+              <text>已阅读并同意</text>
+              <text class="agreement-link" @click.stop="showAgreement('《用户协议》')">《用户协议》</text>
+              <text>与</text>
+              <text class="agreement-link" @click.stop="showAgreement('《隐私政策》')">《隐私政策》</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- ==================== 底部游客免登录体验入口 ==================== -->
       <view class="guest-footer">
         <view class="guest-btn" @click="goHomeAsGuest">
-          <text class="guest-btn__text">暂不登录，先体验</text>
+          <text class="guest-btn__text">暂不登录，先去首页逛逛</text>
           <wd-icon name="chevron-right" size="28rpx" color="#8C8C8C" />
         </view>
       </view>
@@ -101,15 +116,10 @@ const themeVars = reactive({
   colorTheme: '#4D80F0',
   colorSuccess: '#07C160',
   colorWarning: '#F0883A',
-  colorDanger: '#FA4350',
-  tabsNavLineBgColor: '#4D80F0',
-  tabsNavFs: '28rpx'
+  colorDanger: '#FA4350'
 })
 
-// 登录方式：'wx' | 'sms'
-const loginMode = ref('wx')
-
-// 协议勾选状态
+// 协议勾选与加载状态
 const agreed = ref(true)
 const wxLoading = ref(false)
 
@@ -120,11 +130,18 @@ onShow(() => {
 })
 
 /**
+ * 切换用户协议勾选
+ */
+function toggleAgree() {
+  agreed.value = !agreed.value
+}
+
+/**
  * 校验用户协议勾选
  */
 function checkAgree() {
   if (!agreed.value) {
-    toast.show('请先阅读并勾选用户协议')
+    toast.show('请先阅读并勾选用户协议与隐私政策')
     return false
   }
   return true
@@ -166,76 +183,165 @@ function goHomeAsGuest() {
 
 <style lang="scss" scoped>
 .login-page {
-  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
-  max-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
-  overflow: hidden;
+  position: relative;
+  min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   box-sizing: border-box;
-  padding: 48rpx 56rpx calc(48rpx + env(safe-area-inset-bottom));
+  padding: 56rpx 48rpx calc(56rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 88% 6%, rgba(77, 128, 240, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 10% 18%, rgba(52, 209, 157, 0.08) 0%, transparent 38%),
-    #FFFFFF;
+  background: linear-gradient(180deg, #EEF3FF 0%, #F7F9FF 38%, #FFFFFF 76%);
+  overflow: hidden;
 }
 
-/* 品牌区 */
-.brand-section {
-  margin-top: 16rpx;
+/* 顶部环境装饰光晕 */
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-orb--primary {
+  width: 420rpx;
+  height: 420rpx;
+  top: -140rpx;
+  right: -120rpx;
+  background: radial-gradient(circle, rgba(77, 128, 240, 0.14) 0%, rgba(77, 128, 240, 0) 70%);
+}
+
+.bg-orb--secondary {
+  width: 340rpx;
+  height: 340rpx;
+  top: 120rpx;
+  left: -140rpx;
+  background: radial-gradient(circle, rgba(52, 209, 157, 0.1) 0%, rgba(52, 209, 157, 0) 70%);
+}
+
+/* 品牌主视觉区 */
+.hero-section {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 24rpx;
+}
+
+.logo-ring {
+  padding: 14rpx;
+  border-radius: 44rpx;
+  background: rgba(77, 128, 240, 0.08);
+  margin-bottom: 32rpx;
 }
 
 .brand-logo {
-  width: 112rpx;
-  height: 112rpx;
+  width: 124rpx;
+  height: 124rpx;
   border-radius: 32rpx;
   background: linear-gradient(135deg, #4D80F0 0%, #6B9AFF 100%);
-  box-shadow: 0 16rpx 40rpx rgba(77, 128, 240, 0.3);
+  box-shadow: 0 16rpx 36rpx rgba(77, 128, 240, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 40rpx;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 24rpx;
+  border-radius: 999rpx;
+  background-color: rgba(77, 128, 240, 0.1);
+  color: #4D80F0;
+  font-size: 22rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
 }
 
 .brand-title {
   font-size: 48rpx;
   font-weight: 700;
   color: #262626;
-  letter-spacing: -0.5rpx;
+  letter-spacing: 0.5rpx;
   line-height: 1.3;
 }
 
 .brand-subtitle {
   font-size: 26rpx;
   color: #8C8C8C;
-  margin-top: 8rpx;
+  margin-top: 12rpx;
+  max-width: 560rpx;
+  line-height: 1.5;
 }
 
-/* 登录方式切换 Tabs */
-.login-tabs-wrap {
-  margin-top: 64rpx;
+/* 三列核心特性背书卡 */
+.feature-card {
+  position: relative;
+  z-index: 1;
+  margin-top: 56rpx;
+  padding: 32rpx 20rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2rpx solid rgba(77, 128, 240, 0.08);
+  box-shadow: 0 12rpx 36rpx rgba(25, 62, 140, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
-  :deep(.login-wd-tabs) {
-    background: transparent !important;
+.feature-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
 
-    .wd-tabs__nav {
-      background: transparent !important;
-      border-bottom: 2rpx solid #F0F0F0;
-    }
+.feature-divider {
+  width: 2rpx;
+  height: 72rpx;
+  background-color: #EEF1F6;
+}
 
-    .wd-tabs__nav-container {
-      justify-content: flex-start;
-    }
+.feature-icon {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14rpx;
 
-    .wd-tabs__nav-item {
-      flex: 0 0 auto;
-      padding: 0 24rpx 0 0;
-      margin-right: 32rpx;
-    }
+  &--blue {
+    background-color: #EEF3FF;
+  }
+
+  &--green {
+    background-color: #E3F9E9;
+  }
+
+  &--orange {
+    background-color: #FFF4EC;
   }
 }
 
-/* 微信登录面板 */
-.mode-wx {
+.feature-title {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #262626;
+}
+
+.feature-desc {
+  font-size: 20rpx;
+  color: #8C8C8C;
+  margin-top: 4rpx;
+}
+
+/* 微信登录主操作区 */
+.action-card {
+  position: relative;
+  z-index: 1;
   margin-top: 64rpx;
 }
 
@@ -243,215 +349,103 @@ function goHomeAsGuest() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16rpx;
+  gap: 14rpx;
 }
 
 :deep(.btn-wechat) {
-  height: 92rpx !important;
-  line-height: 92rpx !important;
-  font-size: 30rpx !important;
-  font-weight: 500 !important;
+  height: 96rpx !important;
+  line-height: 96rpx !important;
+  font-size: 32rpx !important;
+  font-weight: 600 !important;
   background: #07C160 !important;
   border-color: #07C160 !important;
-  box-shadow: 0 12rpx 32rpx rgba(7, 193, 96, 0.24);
+  box-shadow: 0 12rpx 32rpx rgba(7, 193, 96, 0.25);
 }
 
-.mode-wx-tip {
-  margin-top: 28rpx;
+.login-tip {
+  margin-top: 24rpx;
   font-size: 24rpx;
   color: #8C8C8C;
   text-align: center;
 }
 
-/* 验证码登录面板 */
-.mode-sms {
-  margin-top: 48rpx;
+/* 协议单行水平居中对齐 */
+.agreement-row {
+  margin-top: 40rpx;
+  display: flex;
+  justify-content: center;
 }
 
-.input-row {
-  padding: 12rpx 0;
-  border-bottom: 2rpx solid #EBEBEB;
-  margin-bottom: 32rpx;
-  transition: border-color 0.2s;
-
-  &:focus-within {
-    border-bottom-color: #4D80F0;
-  }
-
-  :deep(.sms-wd-input) {
-    background: transparent !important;
-    padding: 0 !important;
-  }
+.agreement-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 8rpx 12rpx;
 }
 
-.phone-prefix {
+.checkbox-box {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid #C5CAD5;
+  background-color: #FFFFFF;
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  margin-right: 12rpx;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
 
-  &__code {
-    font-size: 28rpx;
-    font-weight: 500;
-    color: #262626;
+  &--checked {
+    background-color: #4D80F0;
+    border-color: #4D80F0;
   }
-
-  &__divider {
-    width: 2rpx;
-    height: 28rpx;
-    background: #E5E5E5;
-  }
-}
-
-.code-action {
-  padding-left: 16rpx;
-
-  &__text {
-    font-size: 26rpx;
-    font-weight: 500;
-    color: #4D80F0;
-  }
-}
-
-.sms-submit-wrap {
-  margin-top: 44rpx;
-}
-
-:deep(.btn-primary) {
-  height: 92rpx !important;
-  line-height: 92rpx !important;
-  font-size: 30rpx !important;
-  font-weight: 500 !important;
-  background: #4D80F0 !important;
-  border-color: #4D80F0 !important;
-  box-shadow: 0 12rpx 32rpx rgba(77, 128, 240, 0.28);
-}
-
-/* 协议勾选 */
-.agreement-row {
-  margin-top: 56rpx;
 }
 
 .agreement-text {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   font-size: 24rpx;
-  color: #8C8C8C;
-  line-height: 1.5;
+  line-height: 32rpx;
+  color: #595959;
 }
 
 .agreement-link {
   color: #4D80F0;
+  font-weight: 500;
+  margin: 0 2rpx;
 }
 
 /* 底部游客模式 */
 .guest-footer {
+  position: relative;
+  z-index: 1;
   margin-top: auto;
-  padding-top: 24rpx;
-  text-align: center;
+  padding-top: 48rpx;
+  display: flex;
+  justify-content: center;
 }
 
 .guest-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4rpx;
-  padding: 12rpx 24rpx;
+  gap: 6rpx;
+  padding: 16rpx 36rpx;
+  border-radius: 999rpx;
+  background-color: #F7F8FA;
 
   &__text {
     font-size: 26rpx;
-    color: #8C8C8C;
+    color: #595959;
   }
 
-  &:active .guest-btn__text {
-    color: #262626;
+  &:active {
+    background-color: #EEF1F6;
+
+    .guest-btn__text {
+      color: #262626;
+    }
   }
-}
-
-/* 微信手机号授权弹窗 */
-.wx-auth-sheet {
-  padding: 40rpx 40rpx 24rpx;
-  background: #FFFFFF;
-
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: 16rpx;
-    margin-bottom: 20rpx;
-  }
-
-  &__logo {
-    width: 48rpx;
-    height: 48rpx;
-    border-radius: 12rpx;
-    background: #4D80F0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__app {
-    font-size: 26rpx;
-    font-weight: 500;
-    color: #262626;
-  }
-
-  &__apply {
-    font-size: 24rpx;
-    color: #8C8C8C;
-  }
-
-  &__title {
-    font-size: 34rpx;
-    font-weight: 600;
-    color: #262626;
-    margin-bottom: 32rpx;
-  }
-
-  &__phone-row {
-    padding: 28rpx 0;
-    border-top: 2rpx solid #F0F0F0;
-    border-bottom: 2rpx solid #F0F0F0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 40rpx;
-  }
-
-  &__phone {
-    font-size: 30rpx;
-    font-weight: 600;
-    color: #262626;
-  }
-
-  &__phone-sub {
-    font-size: 24rpx;
-    color: #8C8C8C;
-    margin-top: 4rpx;
-  }
-
-  &__actions {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24rpx;
-    padding-bottom: 16rpx;
-  }
-}
-
-:deep(.sheet-btn-reject) {
-  height: 80rpx !important;
-  line-height: 80rpx !important;
-  font-size: 28rpx !important;
-  font-weight: 500 !important;
-  background: #F5F6FA !important;
-  border-color: #F5F6FA !important;
-  color: #595959 !important;
-}
-
-:deep(.sheet-btn-allow) {
-  height: 80rpx !important;
-  line-height: 80rpx !important;
-  font-size: 28rpx !important;
-  font-weight: 500 !important;
-  background: #07C160 !important;
-  border-color: #07C160 !important;
-  color: #FFFFFF !important;
 }
 </style>

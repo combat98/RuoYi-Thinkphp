@@ -1,85 +1,94 @@
 <view class="login-page">
-  <view class="brand-header">
-    <view class="brand-logo">
-      <t-icon name="layers" size="48rpx" color="#FFFFFF" />
+  <!-- 顶部柔和背景光晕装饰 -->
+  <view class="bg-orb bg-orb--primary"></view>
+  <view class="bg-orb bg-orb--secondary"></view>
+
+  <!-- [SLOT] 品牌视觉主区 -->
+  <view class="hero-section">
+    <view class="logo-ring">
+      <view class="brand-logo">
+        <t-icon name="layers-filled" size="60rpx" color="#FFFFFF" />
+      </view>
     </view>
-    <view class="brand-title">欢迎登录</view>
-    <view class="brand-subtitle">对接 RuoYi-ThinkPHP 小程序接口</view>
+
+    <view class="brand-badge">
+      <t-icon name="secured-filled" size="26rpx" color="#0052D9" />
+      <text>RuoYi-ThinkPHP 官方小程序</text>
+    </view>
+
+    <view class="brand-title">欢迎使用轻舟</view>
+    <view class="brand-subtitle">安全便捷的数字化移动工作台，一键开启高效协同</view>
   </view>
 
-  <view class="login-tabs-wrap">
-    <t-tabs
-      value="{{loginMode}}"
-      space-evenly="{{false}}"
-      split="{{true}}"
-      t-class="login-tabs"
-      bind:change="onTabChange"
-    >
-      <t-tab-panel label="微信快捷登录" value="wx" />
-      <t-tab-panel label="手机号登录" value="sms" />
-    </t-tabs>
+  <!-- [SLOT] 核心亮点特性卡片 -->
+  <view class="feature-card">
+    <view class="feature-item">
+      <view class="feature-icon feature-icon--blue">
+        <t-icon name="user-safety-filled" size="38rpx" color="#0052D9" />
+      </view>
+      <view class="feature-title">微信安全认证</view>
+      <view class="feature-desc">官方通道加密授权</view>
+    </view>
+
+    <view class="feature-divider"></view>
+
+    <view class="feature-item">
+      <view class="feature-icon feature-icon--green">
+        <t-icon name="check-circle-filled" size="38rpx" color="#2BA471" />
+      </view>
+      <view class="feature-title">免密极速登录</view>
+      <view class="feature-desc">告别繁琐短信验证码</view>
+    </view>
+
+    <view class="feature-divider"></view>
+
+    <view class="feature-item">
+      <view class="feature-icon feature-icon--orange">
+        <t-icon name="cloud-filled" size="38rpx" color="#E37318" />
+      </view>
+      <view class="feature-title">多端实时同步</view>
+      <view class="feature-desc">业务数据无缝衔接</view>
+    </view>
   </view>
 
-  <!-- 微信：wx.login → /mp/login -->
-  <view wx:if="{{loginMode === 'wx'}}" class="mode-wx">
+  <!-- [SLOT] 微信一键登录主操作区 -->
+  <view class="action-card">
     <t-button
       theme="primary"
       block
       shape="round"
       loading="{{wxLoading}}"
       disabled="{{wxLoading}}"
-      icon="{{ { name: 'logo-wechat', size: '36rpx' } }}"
-      custom-style="--td-button-primary-bg-color: var(--td-wechat-color); --td-button-primary-border-color: var(--td-wechat-color); --td-button-primary-active-bg-color: #06AD56; --td-button-primary-active-border-color: #06AD56; height: 92rpx; border-radius: 12rpx; font-size: 30rpx; font-weight: 500;"
+      icon="{{ { name: 'logo-wechat-stroke-filled', size: '40rpx' } }}"
+      custom-style="--td-button-primary-bg-color: var(--td-wechat-color); --td-button-primary-border-color: var(--td-wechat-color); --td-button-primary-active-bg-color: #06AD56; --td-button-primary-active-border-color: #06AD56; height: 96rpx; border-radius: 48rpx; font-size: 32rpx; font-weight: 600; box-shadow: 0 12rpx 28rpx rgba(7, 193, 96, 0.25);"
       bind:tap="onWxLogin"
     >
       微信一键登录
     </t-button>
-    <view class="wx-Login-tip">首次登录将自动创建账号，可稍后在「我的」绑定手机号</view>
-  </view>
 
-  <!-- 短信通道后台暂未开放 -->
-  <view wx:if="{{loginMode === 'sms'}}" class="mode-sms">
-    <view class="wx-Login-tip" style="margin: 48rpx 0 24rpx; text-align: center;">
-      短信登录暂未对接，请使用微信一键登录
-    </view>
-    <view class="sms-submit-wrap">
-      <t-button
-        theme="primary"
-        block
-        shape="round"
-        custom-style="height: 92rpx; border-radius: 12rpx; font-size: 30rpx; font-weight: 500;"
-        bind:tap="onSwitchToWx"
-      >
-        切换到微信登录
-      </t-button>
-    </view>
-  </view>
+    <view class="login-tip">首次登录将自动创建账号，可稍后在「我的」绑定手机号</view>
 
-  <view class="agreement-row">
-    <t-checkbox
-      checked="{{agreed}}"
-      icon="rectangle"
-      block="{{false}}"
-      borderless="{{true}}"
-      content-disabled="{{true}}"
-      t-class-icon="agreement-checkbox-icon"
-      t-class-label="agreement-checkbox-label"
-      custom-style="padding: 0; background: transparent; display: inline-flex; align-items: center; --td-checkbox-icon-size: 34rpx; --td-checkbox-title-line-height: 36rpx;"
-      bind:change="onAgreeChange"
-    >
-      <view class="agreement-text">
-        <text>已阅读并同意</text>
-        <text class="agreement-link" catch:tap="onViewProtocol" data-name="《用户协议》">《用户协议》</text>
-        <text>与</text>
-        <text class="agreement-link" catch:tap="onViewProtocol" data-name="《隐私政策》">《隐私政策》</text>
+    <!-- 协议单行水平居中对齐 -->
+    <view class="agreement-row">
+      <view class="agreement-box" bind:tap="onToggleAgree">
+        <view class="checkbox-box {{agreed ? 'checkbox-box--checked' : ''}}">
+          <t-icon wx:if="{{agreed}}" name="check" size="22rpx" color="#FFFFFF" />
+        </view>
+        <view class="agreement-text">
+          <text>已阅读并同意</text>
+          <text class="agreement-link" catch:tap="onViewProtocol" data-name="《用户协议》">《用户协议》</text>
+          <text>与</text>
+          <text class="agreement-link" catch:tap="onViewProtocol" data-name="《隐私政策》">《隐私政策》</text>
+        </view>
       </view>
-    </t-checkbox>
+    </view>
   </view>
 
+  <!-- 底部游客免登录体验入口 -->
   <view class="guest-skip-wrap">
-    <view class="guest-skip-btn" bind:tap="onSkipLogin">
-      <text>暂不登录，先逛逛</text>
-      <t-icon name="chevron-right" size="28rpx" color="rgba(0, 0, 0, 0.6)" />
+    <view class="guest-skip-btn" hover-class="guest-skip-btn--hover" bind:tap="onSkipLogin">
+      <text>暂不登录，先去首页逛逛</text>
+      <t-icon name="chevron-right" size="28rpx" color="rgba(0, 0, 0, 0.45)" />
     </view>
   </view>
 

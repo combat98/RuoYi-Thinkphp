@@ -9,8 +9,8 @@
     {
       "path": "pages/login/index",
       "style": {
-        "navigationBarTitleText": "",
-        "navigationBarBackgroundColor": "#FFFFFF",
+        "navigationBarTitleText": "欢迎登录",
+        "navigationBarBackgroundColor": "#EEF3FF",
         "navigationBarTextStyle": "black",
         "backgroundColor": "#FFFFFF",
         "disableScroll": true
