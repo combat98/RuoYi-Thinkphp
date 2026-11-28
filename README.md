@@ -201,6 +201,8 @@ npm run build:npm
 - 接口：`https://admin.example.com/prod-api/`（Nginx 去掉前缀反代到 PHP-FPM）
 - 上传：`https://admin.example.com/storage/`
 
+**Gitee + 宝塔自动部署**（Git 创建站点 + WebHook 推送构建）：见 [docs/deploy-gitee-bt.md](docs/deploy-gitee-bt.md)，钩子脚本 `scripts/bt-deploy.sh`。
+
 日常开发以「本地运行」为准。小程序细节见 [miniprogram/README.md](miniprogram/README.md)；安全说明见 [SECURITY.md](SECURITY.md)（若仓库中存在）。
 
 ## 常见问题
