@@ -1,34 +1,56 @@
 {
   "pages": [
-    "pages/login/index",
-    "pages/home/index",
-    "pages/mine/index"
+    "pages/login/login",
+    "pages/home/home",
+    "pages/profile/profile"
   ],
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTitleText": "ForgeUI",
-    "backgroundColor": "#f3f6fb"
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "轻舟小程序",
+    "backgroundColor": "#F3F3F3",
+    "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "custom": true,
-    "color": "#8a98b0",
-    "selectedColor": "#2f6bdf",
-    "backgroundColor": "#ffffff",
+    "color": "#666666",
+    "selectedColor": "#0052D9",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
-        "pagePath": "pages/home/index",
+        "pagePath": "pages/home/home",
         "text": "首页",
         "iconPath": "assets/tab-home.png",
         "selectedIconPath": "assets/tab-home-active.png"
       },
       {
-        "pagePath": "pages/mine/index",
+        "pagePath": "pages/profile/profile",
         "text": "我的",
         "iconPath": "assets/tab-mine.png",
         "selectedIconPath": "assets/tab-mine-active.png"
       }
     ]
+  },
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-toast": "tdesign-miniprogram/toast/toast",
+    "t-tag": "tdesign-miniprogram/tag/tag",
+    "t-tabs": "tdesign-miniprogram/tabs/tabs",
+    "t-tab-panel": "tdesign-miniprogram/tab-panel/tab-panel",
+    "t-input": "tdesign-miniprogram/input/input",
+    "t-checkbox": "tdesign-miniprogram/checkbox/checkbox",
+    "t-popup": "tdesign-miniprogram/popup/popup",
+    "t-search": "tdesign-miniprogram/search/search",
+    "t-swiper": "tdesign-miniprogram/swiper/swiper",
+    "t-swiper-nav": "tdesign-miniprogram/swiper-nav/swiper-nav",
+    "t-notice-bar": "tdesign-miniprogram/notice-bar/notice-bar",
+    "t-grid": "tdesign-miniprogram/grid/grid",
+    "t-grid-item": "tdesign-miniprogram/grid-item/grid-item",
+    "t-avatar": "tdesign-miniprogram/avatar/avatar",
+    "t-cell-group": "tdesign-miniprogram/cell-group/cell-group",
+    "t-cell": "tdesign-miniprogram/cell/cell",
+    "t-switch": "tdesign-miniprogram/switch/switch"
   },
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

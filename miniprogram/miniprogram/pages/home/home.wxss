@@ -1,0 +1,108 @@
+.home-page {
+  min-height: 100vh;
+  background-color: var(--td-bg-color-page);
+  padding-bottom: 48rpx;
+}
+
+/* 顶部吸顶搜索栏 */
+.search-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: #FFFFFF;
+  padding: 8rpx 32rpx 24rpx;
+}
+
+.home-content {
+  padding: 24rpx 32rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+/* 轮播主视觉卡片 */
+.swiper-card {
+  border-radius: 24rpx;
+  overflow: hidden;
+  --td-swiper-radius: 24rpx;
+}
+
+/* 通告栏容器 */
+.notice-wrap {
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+/* 金刚区 */
+.grid-card {
+  padding: 12rpx 0;
+  overflow: hidden;
+}
+
+.grid-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 业务列表卡片 */
+.list-card {
+  overflow: hidden;
+}
+
+.biz-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.biz-item {
+  padding: 28rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  border-bottom: 2rpx solid var(--td-border-level-1-color);
+}
+
+.biz-item:last-child {
+  border-bottom: none;
+}
+
+.biz-item--hover {
+  background-color: var(--td-bg-color-page);
+}
+
+.biz-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.biz-item-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.biz-item-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--td-text-color-primary);
+}
+
+.biz-item-badge {
+  font-size: 20rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  background-color: #F3F3F3;
+  color: var(--td-text-color-secondary);
+  flex-shrink: 0;
+}
+
+.biz-item-desc {
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+  margin-top: 8rpx;
+}

@@ -1,0 +1,75 @@
+/**
+ * =====================================================
+ * TDesign MiniProgram 全局主题变量与基础样式（一键换肤）
+ * =====================================================
+ */
+page {
+  /* TDesign 核心品牌色与功能色 Token */
+  --td-brand-color: #0052D9;
+  --td-brand-color-light: #F2F3FF;
+  --td-brand-color-active: #003CAB;
+  --td-brand-color-focus: #003CAB;
+  --td-brand-color-disabled: #B5C7FF;
+  --td-wechat-color: #07C160;
+
+  --td-success-color: #2BA471;
+  --td-success-color-light: #E3F9E9;
+  --td-warning-color: #E37318;
+  --td-warning-color-light: #FFF1E9;
+  --td-error-color: #D54941;
+  --td-error-color-light: #FFF0ED;
+
+  /* 中性色与背景分割线 Token */
+  --td-bg-color-page: #F3F3F3;
+  --td-bg-color-container: #FFFFFF;
+  --td-border-level-1-color: #E7E7E7;
+  --td-component-stroke: #E7E7E7;
+
+  /* 文字颜色 Token */
+  --td-text-color-primary: rgba(0, 0, 0, 0.90);
+  --td-text-color-secondary: rgba(0, 0, 0, 0.60);
+  --td-text-color-placeholder: rgba(0, 0, 0, 0.40);
+
+  /* 圆角 Token */
+  --td-radius-default: 12rpx;
+  --td-radius-large: 24rpx;
+  --td-radius-card: 24rpx;
+
+  /* 组件级变量覆盖 */
+  --td-tab-item-active-color: var(--td-brand-color);
+  --td-tab-track-color: var(--td-brand-color);
+  --td-tab-track-thickness: 6rpx;
+  --td-tab-track-width: 48rpx;
+  --td-checkbox-icon-checked-color: var(--td-brand-color);
+  --td-switch-checked-color: var(--td-brand-color);
+  --td-search-bg-color: #F3F3F3;
+
+  background-color: var(--td-bg-color-page);
+  color: var(--td-text-color-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+button,
+input,
+scroll-view {
+  box-sizing: border-box;
+}
+
+/* 通用 TDesign 圆角白底卡片 */
+.t-card {
+  background-color: var(--td-bg-color-container);
+  border-radius: var(--td-radius-card);
+}
+
+/* 单行文本截断 */
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

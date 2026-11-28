@@ -5,11 +5,14 @@ const DEV_BASE_URL = 'http://127.0.0.1:8080'
 const PROD_BASE_URL = 'https://api.example.com'
 
 /** 手动指定：'develop' | 'release' */
-const CURRENT_ENV: 'develop' | 'release' = 'develop'
+const CURRENT_ENV = 'develop'
 
-/** 小程序运行时配置 —— 只认手动 CURRENT_ENV */
-export const config = {
+const config = {
   env: CURRENT_ENV,
   baseUrl: CURRENT_ENV === 'release' ? PROD_BASE_URL : DEV_BASE_URL,
   timeout: 15000,
+  tokenKey: 'MP_TOKEN',
+  userKey: 'MP_USER'
 }
+
+module.exports = config

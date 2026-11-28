@@ -1,0 +1,109 @@
+<view class="home-page">
+  <!-- [SLOT] 顶部搜索栏 (t-search shape="round") -->
+  <view class="search-sticky">
+    <t-search
+      value="{{searchKeyword}}"
+      placeholder="搜索服务、功能或记录"
+      shape="round"
+      bind:change="onSearchChange"
+      bind:submit="onSearchSubmit"
+    />
+  </view>
+
+  <view class="home-content">
+    <!-- [SLOT] 轮播主视觉插槽 (t-swiper) -->
+    <view class="swiper-card">
+      <t-swiper
+        list="{{swiperList}}"
+        current="{{swiperCurrent}}"
+        autoplay="{{true}}"
+        interval="{{5000}}"
+        duration="{{300}}"
+        height="284rpx"
+        navigation="{{ { type: 'dots-bar' } }}"
+        image-props="{{ { shape: 'round' } }}"
+        bind:change="onSwiperChange"
+        bind:click="onSwiperClick"
+      />
+    </view>
+
+    <!-- [SLOT] 全局提示通告栏 (t-notice-bar) -->
+    <view class="notice-wrap" bind:tap="onNoticeClick">
+      <t-notice-bar
+        visible="{{true}}"
+        prefix-icon="info-circle"
+        suffix-icon="chevron-right"
+        content="这是一条全局提示通告（t-notice-bar）"
+        custom-style="border-radius: 16rpx; background-color: var(--td-brand-color-light); color: var(--td-brand-color); padding: 20rpx 28rpx;"
+      />
+    </view>
+
+    <!-- [SLOT] 4 列金刚区功能导航 (t-grid / t-grid-item) -->
+    <view class="t-card grid-card">
+      <t-grid column="{{4}}" border="{{false}}">
+        <t-grid-item
+          wx:for="{{gridList}}"
+          wx:key="text"
+          text="{{item.text}}"
+          image="slot"
+          data-title="{{item.toast}}"
+          bind:click="onGridItemClick"
+        >
+          <view
+            slot="image"
+            class="grid-icon-wrap"
+            style="background-color: {{item.bg}}; color: {{item.color}};"
+          >
+            <t-icon name="{{item.icon}}" size="40rpx" color="{{item.color}}" />
+          </view>
+        </t-grid-item>
+      </t-grid>
+    </view>
+
+    <!-- [SLOT] 业务分类切换与列表区 (t-tabs + t-tag) -->
+    <view class="t-card list-card">
+      <t-tabs
+        value="{{activeTab}}"
+        space-evenly="{{false}}"
+        split="{{true}}"
+        bind:change="onTabChange"
+      >
+        <t-tab-panel label="全部" value="{{0}}" />
+        <t-tab-panel label="分类一" value="{{1}}" />
+        <t-tab-panel label="分类二" value="{{2}}" />
+      </t-tabs>
+
+      <!-- [SLOT] 业务列表项渲染（二开替换为接口列表数据） -->
+      <view class="biz-list">
+        <view
+          wx:for="{{filteredList}}"
+          wx:key="title"
+          class="biz-item"
+          hover-class="biz-item--hover"
+          data-title="{{item.title}}"
+          bind:tap="onListItemTap"
+        >
+          <view class="biz-item-main">
+            <view class="biz-item-header">
+              <text class="biz-item-title text-ellipsis">{{item.title}}</text>
+              <text class="biz-item-badge">{{item.tag}}</text>
+            </view>
+            <view class="biz-item-desc text-ellipsis">{{item.desc}}</view>
+          </view>
+
+          <t-tag
+            variant="light"
+            theme="{{item.tagTheme}}"
+            size="small"
+            custom-style="border-radius: 8rpx; font-weight: 500; flex-shrink: 0;"
+          >
+            {{item.status}}
+          </t-tag>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 全局轻提示组件 -->
+  <t-toast id="t-toast" />
+</view>

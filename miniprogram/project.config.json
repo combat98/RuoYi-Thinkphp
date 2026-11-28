@@ -3,20 +3,17 @@
   "miniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
   "setting": {
-    "useCompilerPlugins": [
-      "typescript",
-      "sass"
-    ],
+    "useCompilerPlugins": false,
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
     },
-    "coverView": false,
-    "postcss": false,
-    "minified": false,
-    "enhance": false,
-    "showShadowRootInWxmlPanel": false,
+    "coverView": true,
+    "postcss": true,
+    "minified": true,
+    "enhance": true,
+    "showShadowRootInWxmlPanel": true,
     "packNpmRelationList": [
       {
         "packageJsonPath": "./package.json",
@@ -24,8 +21,8 @@
       }
     ],
     "ignoreUploadUnusedFiles": true,
-    "compileHotReLoad": false,
-    "skylineRenderEnable": true,
+    "compileHotReLoad": true,
+    "skylineRenderEnable": false,
     "es6": true,
     "compileWorklet": false,
     "uglifyFileName": false,
@@ -37,11 +34,7 @@
     "condition": false,
     "swc": false,
     "disableSWC": true,
-    "disableUseStrict": false,
-    "sassSetting": {
-      "sassCommonUseFilePath": "global.sass",
-      "scssCommonUseFilePath": "global.scss"
-    }
+    "disableUseStrict": false
   },
   "simulatorType": "wechat",
   "simulatorPluginLibVersion": {},
@@ -56,5 +49,5 @@
     "ignore": [],
     "include": []
   },
-  "appid": "touristappid"
+  "appid": "wx8978a7166d9cc268"
 }

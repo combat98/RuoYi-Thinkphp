@@ -1,0 +1,188 @@
+<view class="profile-page">
+  <!-- [SLOT] 用户头部信息卡（自动区分已登录 / 未登录态） -->
+  <view class="profile-top-card">
+    <!-- 已登录态 -->
+    <view wx:if="{{isLoggedIn}}" class="user-row">
+      <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+        <image
+          wx:if="{{userInfo.avatarUrl}}"
+          class="user-avatar-img"
+          src="{{userInfo.avatarUrl}}"
+          mode="aspectFill"
+        />
+        <t-avatar
+          wx:else
+          size="112rpx"
+          t-class="user-avatar-logged"
+          custom-style="background-color: var(--td-brand-color-light); color: var(--td-brand-color); font-weight: 700; font-size: 36rpx;"
+        >
+          {{userInfo.avatarText || '微'}}
+        </t-avatar>
+      </button>
+
+      <view class="user-meta" bind:tap="onCellClick" data-title="资料已与后台同步">
+        <view class="user-name-row">
+          <text class="user-name text-ellipsis">{{userInfo.name || '微信用户'}}</text>
+          <t-tag
+            variant="light"
+            theme="primary"
+            size="small"
+            custom-style="border-radius: 8rpx; font-weight: 500;"
+          >
+            {{userInfo.tag}}
+          </t-tag>
+        </view>
+        <view class="user-phone">{{userInfo.phone || '未绑定手机号'}}</view>
+      </view>
+
+      <t-icon name="chevron-right" size="32rpx" color="rgba(0, 0, 0, 0.4)" />
+    </view>
+
+    <!-- 未登录态 -->
+    <view wx:else class="user-row" bind:tap="onGoLogin">
+      <t-avatar
+        size="112rpx"
+        icon="user"
+        custom-style="background-color: #F3F3F3; color: rgba(0, 0, 0, 0.4);"
+      />
+
+      <view class="user-meta">
+        <view class="user-name">点击登录 / 注册</view>
+        <view class="user-phone">登录后同步个人数据与服务</view>
+      </view>
+
+      <t-button
+        theme="primary"
+        size="small"
+        custom-style="border-radius: 12rpx; font-size: 24rpx; padding: 0 32rpx; height: 56rpx;"
+        catch:tap="onGoLogin"
+      >
+        去登录
+      </t-button>
+    </view>
+
+    <!-- [SLOT] 顶部数据概览栏 -->
+    <view class="stats-grid">
+      <view class="stat-item" data-title="查看我的收藏" bind:tap="onStatTap">
+        <view class="stat-value">{{isLoggedIn ? stats.favorites : '--'}}</view>
+        <view class="stat-label">我的收藏</view>
+      </view>
+      <view class="stat-item" data-title="查看待办事项" bind:tap="onStatTap">
+        <view class="stat-value">{{isLoggedIn ? stats.todos : '--'}}</view>
+        <view class="stat-label">待办事项</view>
+      </view>
+      <view class="stat-item" data-title="查看历史记录" bind:tap="onStatTap">
+        <view class="stat-value">{{isLoggedIn ? stats.history : '--'}}</view>
+        <view class="stat-label">历史记录</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- [SLOT] 个人中心卡片分组列表 -->
+  <view class="profile-groups">
+    <!-- 分组 1：核心业务入口 (t-cell-group theme="card") -->
+    <t-cell-group theme="card" custom-style="margin: 0;">
+      <t-cell
+        title="个人资料"
+        note="{{isLoggedIn ? '已同步' : '请先登录'}}"
+        hover
+        arrow
+        data-title="资料已与后台同步"
+        bind:click="onCellClick"
+      >
+        <t-icon slot="left-icon" name="user" size="36rpx" color="#0052D9" />
+      </t-cell>
+
+      <t-cell
+        title="绑定手机号"
+        note="{{isLoggedIn ? (userInfo.phoneRaw ? userInfo.phone : '去绑定') : '请先登录'}}"
+        hover
+        arrow="{{!(!isLoggedIn || userInfo.phoneRaw)}}"
+        data-title="绑定手机号"
+        bind:click="onCellClick"
+      >
+        <t-icon slot="left-icon" name="mobile" size="36rpx" color="#07C160" />
+        <button
+          wx:if="{{isLoggedIn && !userInfo.phoneRaw}}"
+          slot="right"
+          class="phone-bind-btn"
+          open-type="getPhoneNumber"
+          bind:getphonenumber="onGetPhoneNumber"
+        >
+          授权
+        </button>
+      </t-cell>
+
+      <t-cell
+        title="我的记录"
+        hover
+        arrow
+        data-title="打开我的记录"
+        bind:click="onCellClick"
+      >
+        <t-icon slot="left-icon" name="order-ascending" size="36rpx" color="#2BA471" />
+      </t-cell>
+
+      <t-cell
+        title="联系客服"
+        hover
+        arrow
+        bordered="{{false}}"
+        data-title="接入在线客服"
+        bind:click="onCellClick"
+      >
+        <t-icon slot="left-icon" name="service" size="36rpx" color="#E37318" />
+      </t-cell>
+    </t-cell-group>
+
+    <!-- 分组 2：偏好与关于 (t-cell-group theme="card" + t-switch) -->
+    <t-cell-group theme="card" custom-style="margin: 0;">
+      <t-cell title="订阅消息通知">
+        <t-icon slot="left-icon" name="notification" size="36rpx" color="rgba(0, 0, 0, 0.6)" />
+        <t-switch
+          slot="note"
+          value="{{notifyEnabled}}"
+          size="medium"
+          bind:change="onNotifyChange"
+        />
+      </t-cell>
+
+      <t-cell
+        title="关于与协议"
+        note="v1.0.0"
+        hover
+        arrow
+        bordered="{{false}}"
+        data-title="查看服务协议与版本"
+        bind:click="onCellClick"
+      >
+        <t-icon slot="left-icon" name="secured" size="36rpx" color="rgba(0, 0, 0, 0.6)" />
+      </t-cell>
+    </t-cell-group>
+
+    <!-- [SLOT] 底部退出登录 / 立即登录按钮 (t-button) -->
+    <view class="auth-btn-wrap">
+      <t-button
+        wx:if="{{isLoggedIn}}"
+        block
+        custom-style="height: 88rpx; border-radius: 16rpx; background-color: #FFFFFF; color: var(--td-error-color); border: none; font-size: 28rpx; font-weight: 500;"
+        bind:tap="onAuthAction"
+      >
+        退出登录
+      </t-button>
+
+      <t-button
+        wx:else
+        theme="primary"
+        block
+        custom-style="height: 88rpx; border-radius: 16rpx; font-size: 28rpx; font-weight: 500;"
+        bind:tap="onAuthAction"
+      >
+        立即登录
+      </t-button>
+    </view>
+  </view>
+
+  <!-- 全局轻提示组件 -->
+  <t-toast id="t-toast" />
+</view>
