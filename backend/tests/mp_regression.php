@@ -68,7 +68,7 @@ try {
     [$rows, $total] = $users->list(['nick_name' => '迁移'], 1, 10);
     check($total === 1 && count($rows) === 1, '后台列表查询和筛选');
     $request = mpRequest($app, $login['token'], 'PUT', ['nickName' => '新昵称', 'phonenumber' => '13800000000', 'status' => '1']);
-    $response = (new MpAuthMiddleware())->handle($request, fn () => (new AuthController($app))->updateProfile());
+    $response = (new MpAuthMiddleware())->handle($request, fn () => $app->make(AuthController::class, [], true)->updateProfile());
     $body = json_decode($response->getContent(), true);
     check(($body['code'] ?? 0) === 200 && $users->find($id)->nick_name === '新昵称', '本人资料接口可更新昵称');
     check($users->find($id)->phonenumber === '', '本人资料接口不能直接写入手机号');

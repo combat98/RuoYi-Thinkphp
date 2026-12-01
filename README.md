@@ -2,7 +2,7 @@
 
 若依管理系统的 ThinkPHP 8 版本：一套后端 + 三套 Vue3 管理后台 + 微信小程序。
 
-- 后端：ThinkPHP 8 / MySQL / JWT / RBAC
+- 后端：ThinkPHP 8 / MySQL 或 PostgreSQL / JWT / RBAC
 - 管理端：`admin-ruoyi`（经典若依）、`admin-geeker`（Geeker Admin）、`admin-shadcn`（Shadcn Vue）
 - 小程序：`miniprogram`（原生）与 `mobile-uniapp`（UniApp），用户表为独立 `mp_user`
 
@@ -96,8 +96,8 @@ RuoYi-Thinkphp/
 
 ## 环境要求
 
-- PHP >= 8.2（扩展：`pdo_mysql`、`mbstring`、`openssl`、`gd`、`fileinfo`、`curl`、`zip`、`dom`、`xml`）
-- Composer 2、MySQL 8
+- PHP >= 8.2（扩展：`mbstring`、`openssl`、`gd`、`fileinfo`、`curl`、`zip`、`dom`、`xml`）
+- Composer 2，数据库可选 MySQL 8（`pdo_mysql`）或 PostgreSQL 15+（`pdo_pgsql`）
 - Node.js 22 LTS（前端构建）；`admin-geeker` / `admin-shadcn` 推荐 pnpm
 - 可选 Redis；本地可用 `CACHE_DRIVER=file`
 
@@ -107,12 +107,34 @@ RuoYi-Thinkphp/
 
 ### 1. 数据库
 
+**MySQL**
+
 ```bash
 mysql -h 127.0.0.1 -P 3306 -u root -p -e 'CREATE DATABASE IF NOT EXISTS `ry-thinkphp` DEFAULT CHARACTER SET utf8mb4;'
 mysql -h 127.0.0.1 -P 3306 -u root -p ry-thinkphp < backend/sql/ry_20260417.sql
 ```
 
-全量 SQL 仅用于新库。已有库升级：
+**PostgreSQL**
+
+```bash
+createdb -h 127.0.0.1 -p 5432 -U postgres -E UTF8 ry_thinkphp
+psql -h 127.0.0.1 -p 5432 -U postgres -d ry_thinkphp -v ON_ERROR_STOP=1 -f backend/sql/ruoyi_postgresql.sql
+```
+
+PostgreSQL 对应的 `backend/.env` 配置如下。若原配置显式设置了 `DB_DRIVER`，将其改为 `pgsql` 或移除该行。
+
+```dotenv
+DB_TYPE = pgsql
+DB_HOST = 127.0.0.1
+DB_PORT = 5432
+DB_NAME = ry_thinkphp
+DB_USER = postgres
+DB_PASS = 替换为数据库密码
+DB_CHARSET = utf8
+DB_PREFIX =
+```
+
+全量 SQL 仅用于空库。PostgreSQL 脚本一次导入即可安装后台、小程序和业务模块。MySQL 新库及两种数据库的已有库，在安装依赖并配置 `.env` 后运行以下升级命令。已有 MySQL 数据需要单独迁移。
 
 ```bash
 cd backend && php think db:upgrade

@@ -1,6 +1,6 @@
 # RuoYi-ThinkPHP 后端
 
-ThinkPHP 8 API，使用 PHP >= 8.2、MySQL 8，缓存支持 Redis 或文件。
+ThinkPHP 8 API，使用 PHP >= 8.2，支持 MySQL 8 或 PostgreSQL 15+，缓存支持 Redis 或文件。
 完整环境配置、Nginx、队列、调度和小程序部署步骤见 [项目说明](../README.md)。
 
 ## 本地运行
@@ -15,7 +15,9 @@ composer check-platform-reqs
 php think run -p 8080
 ```
 
-启动前填写数据库、缓存和 JWT 配置。新库导入 `sql/ry_20260417.sql`；已有数据库使用增量升级，不导入全量 SQL。
+启动前填写数据库、缓存和 JWT 配置。MySQL 空库导入 `sql/ry_20260417.sql` 后执行 `php think db:upgrade`。PostgreSQL 空库一次导入 `sql/ruoyi_postgresql.sql` 即可安装后台、小程序和业务模块。已有数据库直接执行 `php think db:upgrade`。
+
+PostgreSQL 使用 `DB_TYPE=pgsql`、`pdo_pgsql`、UTF-8 和 `public` 模式。代码生成器使用当前连接的数据库方言，PostgreSQL 建表使用小写表名。表监控使用 PostgreSQL 原生统计，表创建时间和更新时间返回空值。
 
 ## 目录与职责
 
@@ -60,7 +62,16 @@ RUOYI_TEST_MYSQL_PASSWORD='测试实例密码' \
 php tests/schema_upgrade_regression.php
 ```
 
-未设置 DSN 时该集成脚本显示 SKIP。GitHub Actions 在 PHP 8.2/8.4 上使用独立 MySQL 服务运行全部测试。
+PostgreSQL 集成回归同样需要专用测试实例，脚本在 `postgres` 管理库连接上创建随机测试库：
+
+```bash
+RUOYI_TEST_PGSQL_DSN='pgsql:host=127.0.0.1;port=5432' \
+RUOYI_TEST_PGSQL_USER=postgres \
+RUOYI_TEST_PGSQL_PASSWORD='测试实例密码' \
+php tests/postgres_regression.php
+```
+
+未设置对应 DSN 时，集成脚本显示 SKIP。GitHub Actions 在 PHP 8.2/8.4 上使用独立的 MySQL 和 PostgreSQL 服务。
 
 ## 数据库升级
 
@@ -70,7 +81,7 @@ php tests/schema_upgrade_regression.php
 php think db:upgrade
 ```
 
-要求 MySQL、空 `DB_PREFIX`。升级入口检查字段、索引和小程序模块，将成功版本写入 `ruoyi_migration`，重复执行不会重复应用已完成版本。数据库锁避免两个升级进程同时执行；DDL 中途失败后可修复原因并重试。重复有效用户名必须先人工处理，升级不会自动删除或合并账号。
+两种数据库均要求空 `DB_PREFIX`。升级入口检查字段、索引和小程序模块，将成功版本写入 `ruoyi_migration`，重复执行不会重复应用已完成版本。数据库锁避免两个升级进程同时执行，PostgreSQL 将结构和数据变更放在同一事务内。重复有效用户名必须先人工处理，修复后可重试。
 
 `php think mp:install` 保留为仅安装小程序模块的兼容命令，共用同一套升级逻辑和版本记录。SQL 目录中的旧补丁仅保留供核对历史结构，不需要再次手工执行。
 

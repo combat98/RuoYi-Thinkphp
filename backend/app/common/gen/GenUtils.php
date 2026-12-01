@@ -108,16 +108,20 @@ class GenUtils
     public static function mapPhpType(string $columnType): string
     {
         $type = strtolower($columnType);
-        if (str_contains($type, 'bigint') || str_contains($type, 'int')) {
-            if (str_contains($type, 'tinyint(1)') || preg_match('/^tinyint\(1\)/', $type)) {
+        if ($type === 'boolean') {
+            return 'bool';
+        }
+        // PostgreSQL 的 point、interval 含 int 字符，整数类型需按类型名匹配。
+        if (preg_match('/^(?:bigint|smallint|integer|int|mediumint|tinyint)\b/', $type)) {
+            if (str_starts_with($type, 'tinyint(1)')) {
                 return 'bool';
             }
             return 'int';
         }
-        if (str_contains($type, 'decimal') || str_contains($type, 'numeric') || str_contains($type, 'double') || str_contains($type, 'float')) {
+        if (preg_match('/^(?:decimal|numeric|double|float|real)\b/', $type)) {
             return 'float';
         }
-        if (str_contains($type, 'datetime') || str_contains($type, 'timestamp') || $type === 'date' || str_contains($type, 'time')) {
+        if (preg_match('/^(?:datetime|timestamp|date|time)\b/', $type)) {
             return 'datetime';
         }
         return 'string';
@@ -283,7 +287,7 @@ class GenUtils
         return trim(preg_replace('/[\r\n]+/', ' ', $value) ?? $value);
     }
 
-    /** SQL 单引号字面量内容转义（MySQL：' → ''） */
+    /** 用两个单引号表示 SQL 字面量中的一个单引号。 */
     public static function escapeSqlLiteral(string $value): string
     {
         return str_replace("'", "''", $value);

@@ -87,7 +87,7 @@ try {
         'deptId' => 10, 'deptName' => '新名称', 'orderNum' => 1,
         'delFlag' => '2', 'ancestors' => 'forged', 'createBy' => 'forged',
     ]);
-    (new DeptController($app))->edit();
+    $app->make(DeptController::class, [], true)->edit();
     $dept = Db::name('sys_dept')->where('dept_id', 10)->find();
     check($dept['dept_name'] === '新名称' && $dept['del_flag'] === '0'
         && $dept['ancestors'] === '0' && $dept['create_by'] === 'original', '部门编辑只更新业务字段，不能伪造删除标记与审计信息');
@@ -95,48 +95,48 @@ try {
 
     $post = ['postCode' => 'engineer', 'postName' => '工程师', 'postSort' => 0, 'status' => '0'];
     requestFor($app, $admin, $post + ['postId' => 99, 'createBy' => 'forged'], 'POST');
-    (new PostController($app))->add();
+    $app->make(PostController::class, [], true)->add();
     $saved = Db::name('sys_post')->order('post_id')->find();
     check((int) $saved['post_id'] !== 99 && $saved['create_by'] === 'user-1', '新增岗位忽略客户端主键与审计字段');
     requestFor($app, $admin, $post + ['postId' => $saved['post_id']], 'POST');
-    rejected(fn () => (new PostController($app))->add(), ValidateException::class, '岗位编码已存在');
+    rejected(fn () => $app->make(PostController::class, [], true)->add(), ValidateException::class, '岗位编码已存在');
     requestFor($app, $admin, array_replace($post, ['postCode' => 'other']), 'POST');
-    rejected(fn () => (new PostController($app))->add(), ValidateException::class, '岗位名称已存在');
+    rejected(fn () => $app->make(PostController::class, [], true)->add(), ValidateException::class, '岗位名称已存在');
     requestFor($app, $admin, ['postCode' => 'empty'], 'POST');
-    rejected(fn () => (new PostController($app))->add(), ValidateException::class, '岗位名称不能为空');
+    rejected(fn () => $app->make(PostController::class, [], true)->add(), ValidateException::class, '岗位名称不能为空');
     requestFor($app, $admin, array_replace($post, ['postCode' => 'invalid', 'postName' => '非法状态岗位', 'status' => '9']), 'POST');
-    rejected(fn () => (new PostController($app))->add(), ValidateException::class, '岗位状态不正确');
+    rejected(fn () => $app->make(PostController::class, [], true)->add(), ValidateException::class, '岗位状态不正确');
     requestFor($app, $admin, $post + ['postId' => $saved['post_id'], 'createBy' => 'forged']);
-    (new PostController($app))->edit();
+    $app->make(PostController::class, [], true)->edit();
     check(Db::name('sys_post')->value('create_by') === 'user-1', '岗位编辑允许保留自身编码，禁止覆盖创建人');
 
     $type = ['dictName' => '状态', 'dictType' => 'fixture_status', 'status' => '0'];
     requestFor($app, $admin, $type + ['dictId' => 99, 'createBy' => 'forged'], 'POST');
-    (new DictController($app))->typeAdd();
+    $app->make(DictController::class, [], true)->typeAdd();
     $saved = Db::name('sys_dict_type')->order('dict_id')->find();
     check((int) $saved['dict_id'] !== 99 && $saved['create_by'] === 'user-1', '字典类型写入限制主键和审计字段');
     requestFor($app, $admin, $type + ['dictId' => $saved['dict_id']], 'POST');
-    rejected(fn () => (new DictController($app))->typeAdd(), ValidateException::class, '字典类型已存在');
+    rejected(fn () => $app->make(DictController::class, [], true)->typeAdd(), ValidateException::class, '字典类型已存在');
     $data = ['dictSort' => 0, 'dictLabel' => '正常', 'dictValue' => '0', 'dictType' => 'fixture_status', 'status' => '0'];
     requestFor($app, $admin, $data, 'POST');
-    (new DictController($app))->dataAdd();
+    $app->make(DictController::class, [], true)->dataAdd();
     check(Db::name('sys_dict_data')->count() === 1, '字典数据接受合法的零值和零排序');
     requestFor($app, $admin, $data, 'POST');
-    rejected(fn () => (new DictController($app))->dataAdd(), ValidateException::class, '数据键值已存在');
+    rejected(fn () => $app->make(DictController::class, [], true)->dataAdd(), ValidateException::class, '数据键值已存在');
     requestFor($app, $admin, array_replace($data, ['dictType' => 'missing']), 'POST');
-    rejected(fn () => (new DictController($app))->dataAdd(), ValidateException::class, '字典类型不存在');
+    rejected(fn () => $app->make(DictController::class, [], true)->dataAdd(), ValidateException::class, '字典类型不存在');
     requestFor($app, $admin, $data + ['dictCode' => 1, 'createBy' => 'forged']);
-    (new DictController($app))->dataEdit();
+    $app->make(DictController::class, [], true)->dataEdit();
     check(Db::name('sys_dict_data')->value('create_by') === 'user-1', '字典数据编辑校验保留自身键值并保护审计字段');
     requestFor($app, $admin, $data);
-    rejected(fn () => (new DictController($app))->dataEdit(), ValidateException::class, '编号必须为正整数');
+    rejected(fn () => $app->make(DictController::class, [], true)->dataEdit(), ValidateException::class, '编号必须为正整数');
 
     Db::name('sys_dict_type')->where('dict_id', $saved['dict_id'])->update(['create_time' => '2026-01-01 00:00:00']);
     Db::name('sys_dict_type')->insert(['dict_name' => '新字典', 'dict_type' => 'fixture_recent', 'status' => '0', 'create_time' => '2026-11-13 12:00:00']);
     $request = (new think\Request())->withGet(['params' => ['beginTime' => '2026-11-01', 'endTime' => '2026-11-30']]);
     $request->authUser = $admin;
     $app->instance('request', $request);
-    $controller = new DictController($app);
+    $controller = $app->make(DictController::class, [], true);
     $list = json_decode($controller->typeList()->getContent(), true);
     $file = $controller->typeExport()->getData();
     $book = PhpOffice\PhpSpreadsheet\IOFactory::load($file);
@@ -156,7 +156,7 @@ try {
             }
         }
     };
-    $users = new UserService(null, $tokens);
+    $users = new UserService(tokenService: $tokens);
     rejected(fn () => $users->remove([3, 4], $admin), BusinessException::class, '撤销用户会话失败');
     check(Db::name('sys_user')->whereIn('user_id', [3, 4])->where('del_flag', '0')->count() === 2, '第二个用户处理失败时整个批次回滚');
     rejected(fn () => $users->remove([3, 1], $admin), BusinessException::class, '不允许操作超级管理员用户');

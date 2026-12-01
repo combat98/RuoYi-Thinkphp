@@ -91,8 +91,10 @@ class NoticeService extends BaseService
 
         $unread = (int) (clone $baseSql())->whereNull('r.read_id')->count();
 
+        // 两种数据库的公告时间列都保存到秒，直接读取已有时间格式。
         $rows = $baseSql()
-            ->field("n.notice_id, n.notice_title, n.notice_type, DATE_FORMAT(n.create_time, '%Y-%m-%d %H:%i:%s') as create_time, IF(r.read_id IS NULL, 0, 1) as is_read")
+            ->fieldRaw('n.notice_id, n.notice_title, n.notice_type, n.create_time,
+                CASE WHEN r.read_id IS NULL THEN 0 ELSE 1 END AS is_read')
             ->order('n.notice_id', 'desc')
             ->limit($limit)
             ->select()
@@ -152,6 +154,17 @@ class NoticeService extends BaseService
     private function insertReads(int $userId, array $noticeIds): void
     {
         $now = date('Y-m-d H:i:s');
+        if (Db::connect()->getConfig('type') === 'pgsql') {
+            foreach ($noticeIds as $noticeId) {
+                // 并发重复标记仍视为成功，避免唯一键异常使外层事务失效。
+                Db::execute(
+                    'INSERT INTO sys_notice_read (notice_id, user_id, read_time) VALUES (?, ?, ?)
+                    ON CONFLICT (user_id, notice_id) DO NOTHING',
+                    [$noticeId, $userId, $now]
+                );
+            }
+            return;
+        }
         foreach ($noticeIds as $noticeId) {
             try {
                 Db::name('sys_notice_read')->insert([

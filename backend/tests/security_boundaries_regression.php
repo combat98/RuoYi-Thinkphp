@@ -130,9 +130,9 @@ try {
     check(Db::name('sys_role')->where('role_id', 10)->value('status') === '0', '普通管理员不能停用高权限角色');
 
     fixtureRequest($app, $operator);
-    rejected(fn () => (new RoleController($app))->edit(), '仅超级管理员');
+    rejected(fn () => $app->make(RoleController::class, [], true)->edit(), '仅超级管理员');
     foreach (['add', 'edit', 'remove', 'updateSort'] as $action) {
-        rejected(fn () => (new MenuController($app))->$action(2), '仅超级管理员');
+        rejected(fn () => $app->make(MenuController::class, [], true)->$action(2), '仅超级管理员');
     }
     check(Db::name('sys_menu')->where('menu_id', 2)->value('perms') === 'system:user:resetPwd', '菜单保护保留原权限');
 
@@ -149,7 +149,7 @@ try {
     check(Db::name('sys_role')->where('role_id', 10)->value('role_name') === 'renamed', '超管角色管理仍可使用');
 
     fixtureRequest($app, SysUser::find(4), 'GET');
-    $config = new ConfigController($app);
+    $config = $app->make(ConfigController::class, [], true);
     foreach (['internal.secret', 'sys.user.initPassword', 'unknown.key'] as $key) {
         $response = body($config->getByKey($key));
         check($response['code'] === 403 && !isset($response['data']), '普通查看账号不能读取配置 ' . $key);
@@ -157,11 +157,11 @@ try {
     check(body($config->getByKey('sys.account.chrtype'))['msg'] === '0', '安全密码规则配置兼容原响应');
     check(body($config->getByKey('sys.index.skinName'))['data'] === 'skin-blue', '主题配置仍可读取');
     fixtureRequest($app, $operator, 'GET');
-    check(body((new ConfigController($app))->getByKey('sys.user.initPassword'))['msg'] === '123456', '用户新增权限可读取初始密码');
+    check(body($app->make(ConfigController::class, [], true)->getByKey('sys.user.initPassword'))['msg'] === '123456', '用户新增权限可读取初始密码');
     fixtureRequest($app, SysUser::find(8), 'GET');
-    check(body((new ConfigController($app))->getByKey('internal.secret'))['data'] === 'fixture-secret', '配置查询权限可读取自定义配置');
+    check(body($app->make(ConfigController::class, [], true)->getByKey('internal.secret'))['data'] === 'fixture-secret', '配置查询权限可读取自定义配置');
     fixtureRequest($app, $admin, 'GET');
-    check(body((new ConfigController($app))->getByKey('internal.secret'))['data'] === 'fixture-secret', '超管配置查询仍可使用');
+    check(body($app->make(ConfigController::class, [], true)->getByKey('internal.secret'))['data'] === 'fixture-secret', '超管配置查询仍可使用');
 
     $name = '<img src=x onerror=alert(1)>';
     Db::name('sys_user')->insert(['user_id' => 7, 'user_name' => $name, 'nick_name' => 'fixture']);

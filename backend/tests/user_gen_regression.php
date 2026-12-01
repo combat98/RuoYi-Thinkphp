@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 use app\common\gen\GenCodeBuilder;
+use app\middleware\AuthMiddleware;
 use app\modules\generator\model\GenTable;
 use app\modules\generator\model\GenTableColumn;
 use app\modules\system\controller\UserController;
@@ -41,6 +42,13 @@ function body(think\Response $response): array
 
 $app = new think\App(dirname(__DIR__));
 $app->initialize();
+// 路由回归使用已注入的用户，登录令牌校验由独立认证回归覆盖。
+$app->instance(AuthMiddleware::class, new class extends AuthMiddleware {
+    public function handle(think\Request $request, Closure $next): think\Response
+    {
+        return $next($request);
+    }
+});
 $path = sys_get_temp_dir() . '/ruoyi-user-gen-tests-' . bin2hex(random_bytes(8));
 mkdir($path);
 $app->config->set(['default' => 'review', 'connections' => ['review' => [
@@ -63,7 +71,7 @@ try {
     Db::name('sys_user_post')->insert(['user_id' => 2, 'post_id' => 2]);
     $user = SysUser::find(1);
     fixtureRequest($app, $user, 'PUT', ['userId' => 2, 'nickName' => 'New Nickname', 'status' => '0']);
-    check(body((new UserController($app))->edit())['code'] === 200, '通过实际控制器修改昵称');
+    check(body($app->make(UserController::class, [], true)->edit())['code'] === 200, '通过实际控制器修改昵称');
     $row = Db::name('sys_user')->where('user_id', 2)->find();
     check($row['nick_name'] === 'New Nickname' && (int) $row['dept_id'] === 10
         && $row['email'] === 'fixture@example.test' && $row['phonenumber'] === '13800000000'
@@ -72,7 +80,7 @@ try {
         && Db::name('sys_user_post')->where('user_id', 2)->count() === 1, '角色和岗位关联保持原值');
     fixtureRequest($app, $user, 'PUT', ['userId' => 2, 'nickName' => 'New Nickname', 'status' => '0',
         'deptId' => null, 'email' => '', 'phonenumber' => '', 'remark' => '', 'sex' => '2']);
-    check(body((new UserController($app))->edit())['code'] === 200, '显式清空字段的请求通过');
+    check(body($app->make(UserController::class, [], true)->edit())['code'] === 200, '显式清空字段的请求通过');
     $row = Db::name('sys_user')->where('user_id', 2)->find();
     check($row['dept_id'] === null && $row['email'] === '' && $row['phonenumber'] === ''
         && $row['remark'] === '' && $row['sex'] === '2', '显式空值和性别修改正常保存');

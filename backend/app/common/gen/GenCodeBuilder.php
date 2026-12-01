@@ -22,7 +22,7 @@ class GenCodeBuilder
     private string $pkField;
     private string $pkColumn;
 
-    public function __construct(GenTable $table)
+    public function __construct(GenTable $table, private readonly string $databaseType = 'mysql')
     {
         $this->table = $table;
         $cols = $table->columns ? $table->columns->all() : [];
@@ -794,6 +794,28 @@ VUE;
         $component = "{$this->moduleName}/{$this->businessName}/index";
         $menuName = GenUtils::escapeSqlLiteral($this->functionName);
         $menuRemark = GenUtils::escapeSqlLiteral($this->functionName . '菜单');
+
+        if ($this->databaseType === 'pgsql') {
+            // 直接使用新增菜单返回的 ID，确保按钮挂到同一语句创建的菜单下。
+            return <<<SQL
+-- {$this->functionName}菜单
+WITH parent_menu AS (
+    INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark)
+    VALUES ('{$menuName}', {$parentId}, 1, '{$path}', '{$component}', 1, 0, 'C', '0', '0', '{$perm}:list', '#', 'admin', CURRENT_TIMESTAMP, '{$menuRemark}')
+    RETURNING menu_id
+)
+INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark)
+SELECT button.name, parent_menu.menu_id, button.order_num, '#', '', 1, 0, 'F', '0', '0',
+       button.permission, '#', 'admin', CURRENT_TIMESTAMP, ''
+FROM parent_menu
+CROSS JOIN (VALUES
+    ('{$menuName}查询', 1, '{$perm}:query'),
+    ('{$menuName}新增', 2, '{$perm}:add'),
+    ('{$menuName}修改', 3, '{$perm}:edit'),
+    ('{$menuName}删除', 4, '{$perm}:remove')
+) AS button(name, order_num, permission);
+SQL;
+        }
 
         return <<<SQL
 -- {$this->functionName}菜单

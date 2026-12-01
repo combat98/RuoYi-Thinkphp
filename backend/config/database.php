@@ -1,8 +1,24 @@
 <?php
 
+$sharedConnection = [
+    'hostname'        => env('DB_HOST', '127.0.0.1'),
+    'database'        => env('DB_NAME', ''),
+    'password'        => env('DB_PASS', ''),
+    'params'          => [],
+    'prefix'          => env('DB_PREFIX', ''),
+    'deploy'          => 0,
+    'rw_separate'     => false,
+    'master_num'      => 1,
+    'slave_no'        => '',
+    'fields_strict'   => true,
+    'break_reconnect' => false,
+    'trigger_sql'     => env('APP_DEBUG', true),
+    'fields_cache'    => true,
+];
+
 return [
-    // 默认使用的数据库连接配置
-    'default'         => env('DB_DRIVER', 'mysql'),
+    // DB_DRIVER 保留显式选择连接的用法，未设置时统一由 DB_TYPE 切换。
+    'default'         => env('DB_DRIVER', env('DB_TYPE', 'mysql')),
 
     // 自定义时间查询规则
     'time_query_rule' => [],
@@ -21,43 +37,16 @@ return [
     // 数据库连接配置信息
     'connections'     => [
         'mysql' => [
-            // 数据库类型
-            'type'            => env('DB_TYPE', 'mysql'),
-            // 服务器地址
-            'hostname'        => env('DB_HOST', '127.0.0.1'),
-            // 数据库名
-            'database'        => env('DB_NAME', ''),
-            // 用户名
-            'username'        => env('DB_USER', 'root'),
-            // 密码
-            'password'        => env('DB_PASS', ''),
-            // 端口
-            'hostport'        => env('DB_PORT', '3306'),
-            // 数据库连接参数
-            'params'          => [],
-            // 数据库编码
-            'charset'         => env('DB_CHARSET', 'utf8mb4'),
-            // 数据库表前缀
-            'prefix'          => env('DB_PREFIX', ''),
-
-            // 数据库部署方式:0 集中式(单一服务器),1 分布式(主从服务器)
-            'deploy'          => 0,
-            // 数据库读写是否分离 主从式有效
-            'rw_separate'     => false,
-            // 读写分离后 主服务器数量
-            'master_num'      => 1,
-            // 指定从服务器序号
-            'slave_no'        => '',
-            // 是否严格检查字段是否存在
-            'fields_strict'   => true,
-            // 是否需要断线重连
-            'break_reconnect' => false,
-            // 监听SQL
-            'trigger_sql'     => env('APP_DEBUG', true),
-            // 开启字段缓存（避免每次请求 SHOW FULL COLUMNS 探表）
-            'fields_cache'    => true,
-        ],
-
-        // 更多的数据库配置信息
+            'type'     => 'mysql',
+            'username' => env('DB_USER', 'root'),
+            'hostport' => env('DB_PORT', '3306'),
+            'charset'  => env('DB_CHARSET', 'utf8mb4'),
+        ] + $sharedConnection,
+        'pgsql' => [
+            'type'     => \app\common\database\PostgresConnection::class,
+            'username' => env('DB_USER', 'postgres'),
+            'hostport' => env('DB_PORT', '5432'),
+            'charset'  => env('DB_CHARSET', 'utf8'),
+        ] + $sharedConnection,
     ],
 ];

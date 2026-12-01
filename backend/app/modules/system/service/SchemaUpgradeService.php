@@ -5,6 +5,7 @@ namespace app\modules\system\service;
 
 use app\exception\BusinessException;
 use app\core\BaseService;
+use think\db\PDOConnection;
 use think\facade\Db;
 
 /**
@@ -24,8 +25,12 @@ class SchemaUpgradeService extends BaseService
     public function upgrade(bool $mpOnly = false): array
     {
         $connection = Db::connect();
-        if ($connection->getConfig('type') !== 'mysql' || $connection->getConfig('prefix') !== '') {
-            throw new BusinessException('数据库升级需要 MySQL 和空 DB_PREFIX，与项目默认 SQL 一致。');
+        $type = $connection->getConfig('type');
+        if (!in_array($type, ['mysql', 'pgsql'], true) || $connection->getConfig('prefix') !== '') {
+            throw new BusinessException('数据库升级需要 MySQL 或 PostgreSQL，并且 DB_PREFIX 必须为空。');
+        }
+        if ($type === 'pgsql') {
+            return $this->upgradePostgres($connection, $mpOnly);
         }
 
         // 数据库级命名锁串行化安装与升级，防止两个进程同时执行 DDL 或插入菜单。
@@ -40,28 +45,92 @@ class SchemaUpgradeService extends BaseService
                 version VARCHAR(64) NOT NULL PRIMARY KEY,
                 applied_at DATETIME NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT="项目数据库升级记录"');
-            $completed = [];
-            $steps = $mpOnly ? [self::MP => 'installMp'] : [
-                self::INTEGRITY => 'upgradeIntegrity',
-                self::MP => 'installMp',
-                self::MODULE => 'installModule',
-            ];
-            foreach ($steps as $version => $method) {
-                if ($connection->table('ruoyi_migration')->where('version', $version)->find()) {
-                    continue;
-                }
-                $this->{$method}();
-                // 只有整步成功才记录版本，途中失败不会将半完成状态标记为成功。
-                $connection->table('ruoyi_migration')->insert([
-                    'version' => $version,
-                    'applied_at' => date('Y-m-d H:i:s'),
-                ]);
-                $completed[] = $version;
-            }
-            return $completed;
+            return $this->applyVersions($connection, $mpOnly, [
+                self::INTEGRITY => $this->upgradeIntegrity(...),
+                self::MP => $this->installMp(...),
+                self::MODULE => $this->installModule(...),
+            ]);
         } finally {
             $connection->query('SELECT RELEASE_LOCK(?)', [$lock]);
         }
+    }
+
+    /** PostgreSQL 将 DDL、种子数据和版本记录放在同一事务内，失败后可完整重试。 */
+    private function upgradePostgres(PDOConnection $connection, bool $mpOnly): array
+    {
+        return $connection->transaction(function () use ($connection, $mpOnly): array {
+            // 事务级锁在提交或回滚后自动释放，锁范围由 PostgreSQL 限定在当前数据库。
+            $rows = $connection->query("SELECT pg_try_advisory_xact_lock(hashtext('ruoyi:schema-upgrade'))::int AS acquired");
+            if ((int) ($rows[0]['acquired'] ?? 0) !== 1) {
+                throw new BusinessException('其他进程正在升级数据库，请稍后重试。');
+            }
+            if ($connection->getFields('sys_menu') === []) {
+                throw new BusinessException('基础表不存在，请先在新库导入全量 SQL。');
+            }
+            $connection->execute('CREATE TABLE IF NOT EXISTS ruoyi_migration (
+                version VARCHAR(64) NOT NULL PRIMARY KEY,
+                applied_at TIMESTAMP(0) NOT NULL
+            )');
+
+            return $this->applyVersions($connection, $mpOnly, [
+                self::INTEGRITY => fn () => $this->upgradePostgresIntegrity($connection),
+                self::MP => fn () => $this->executePostgresMigration(self::MP),
+                self::MODULE => fn () => $this->executePostgresMigration(self::MODULE),
+            ]);
+        });
+    }
+
+    /**
+     * 按顺序应用尚未完成的版本，小程序兼容命令只执行小程序安装。
+     * @param array<string, callable> $steps
+     * @return list<string>
+     */
+    private function applyVersions(PDOConnection $connection, bool $mpOnly, array $steps): array
+    {
+        $completed = [];
+        foreach ($mpOnly ? [self::MP => $steps[self::MP]] : $steps as $version => $apply) {
+            if ($connection->table('ruoyi_migration')->where('version', $version)->find()) {
+                continue;
+            }
+            $apply();
+            // 只有整步成功才记录版本，MySQL 的非事务 DDL 也可以按版本重试。
+            $connection->table('ruoyi_migration')->insert([
+                'version' => $version,
+                'applied_at' => date('Y-m-d H:i:s'),
+            ]);
+            $completed[] = $version;
+        }
+        return $completed;
+    }
+
+    /** 补齐历史结构，并仅约束未删除用户的用户名。 */
+    private function upgradePostgresIntegrity(PDOConnection $connection): void
+    {
+        if ($connection->getFields('sys_user') === [] || $connection->getFields('sys_job_log') === []) {
+            throw new BusinessException('基础表不存在，请先在新库导入全量 SQL。');
+        }
+        $connection->execute("ALTER TABLE sys_user ADD COLUMN IF NOT EXISTS user_name_active VARCHAR(30)
+            GENERATED ALWAYS AS (CASE WHEN del_flag = '0' THEN user_name ELSE NULL END) STORED");
+        // 用原生查询避免 ORM 在事务提交前缓存刚变更的字段定义。
+        if ($connection->query("SELECT 1 FROM sys_user WHERE del_flag = '0'
+            GROUP BY user_name HAVING COUNT(*) > 1 LIMIT 1") !== []) {
+            throw new BusinessException('存在重复的有效用户名，请先处理重复账号后重新升级。');
+        }
+        $connection->execute('CREATE UNIQUE INDEX IF NOT EXISTS uk_user_name_active ON sys_user (user_name_active)');
+        $connection->execute('ALTER TABLE sys_job_log ADD COLUMN IF NOT EXISTS job_id BIGINT');
+        $connection->execute('CREATE INDEX IF NOT EXISTS idx_sys_job_log_job_id ON sys_job_log (job_id)');
+    }
+
+    /** 从全量 SQL 提取指定的增量段，存量库不会执行基础表和种子数据。 */
+    private function executePostgresMigration(string $version): void
+    {
+        $sql = $this->readSqlFile('ruoyi_postgresql.sql');
+        $marker = preg_quote($version, '/');
+        $pattern = "/^-- BEGIN MIGRATION {$marker}\\R(.*?)^-- END MIGRATION {$marker}\\r?$/ms";
+        if (preg_match($pattern, $sql, $section) !== 1 || trim($section[1]) === '') {
+            throw new \RuntimeException('缺少 PostgreSQL 升级脚本段：' . $version);
+        }
+        $this->executeSql($section[1]);
     }
 
     /** 按字段、索引分别判断，允许旧补丁部分执行后继续升级。 */
@@ -130,14 +199,25 @@ class SchemaUpgradeService extends BaseService
         Db::transaction(fn () => $this->executeFile('patch_sys_module_menu.sql'));
     }
 
-    /** 仅执行仓库内固定脚本；这些脚本不含存储过程或字符串内的分号。 */
     private function executeFile(string $name): void
+    {
+        $this->executeSql($this->readSqlFile($name));
+    }
+
+    /** 读取仓库内固定的数据库脚本，缺失时中止升级。 */
+    private function readSqlFile(string $name): string
     {
         $path = app()->getRootPath() . 'sql/' . $name;
         $content = file_get_contents($path);
         if ($content === false) {
             throw new \RuntimeException('无法读取数据库升级脚本');
         }
+        return $content;
+    }
+
+    /** 仅用于仓库内固定的升级 SQL，这些语句不含存储过程或字符串内的分号。 */
+    private function executeSql(string $content): void
+    {
         $sql = preg_replace('/^--.*$/m', '', $content);
         foreach (explode(';', $sql) as $statement) {
             if (trim($statement) !== '') {

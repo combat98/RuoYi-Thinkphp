@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 namespace app\modules\generator\service;
 
+use app\common\database\PostgresCatalog;
 use app\common\gen\GenCodeBuilder;
 use app\common\gen\GenUtils;
 use app\exception\BusinessException;
 use app\core\BaseService;
 use app\modules\generator\model\GenTable;
 use app\modules\generator\model\GenTableColumn;
+use think\db\PDOConnection;
 use think\facade\Db;
 
 /**
@@ -35,12 +37,13 @@ class GenService extends BaseService
 
     public function dbList(array $filters, int $pageNum, int $pageSize): array
     {
-        $database = (string) config('database.connections.mysql.database');
+        $connection = Db::connect();
+        $postgres = $connection->getConfig('type') === 'pgsql';
         $imported = GenTable::column('table_name') ?: [];
         $exclude = array_merge($imported, ['gen_table', 'gen_table_column']);
 
-        $query = Db::table('information_schema.tables')
-            ->where('table_schema', $database)
+        $query = $postgres ? PostgresCatalog::tables() : Db::table('information_schema.tables')
+            ->where('table_schema', (string) $connection->getConfig('database'))
             ->where('table_type', 'BASE TABLE');
         if ($exclude !== []) {
             $query->whereNotIn('table_name', $exclude);
@@ -53,7 +56,7 @@ class GenService extends BaseService
         }
 
         $total = (clone $query)->count();
-        $rows = $query->field('table_name, table_comment, create_time, update_time')
+        $rows = $query->field($postgres ? 'table_name, table_comment' : 'table_name, table_comment, create_time, update_time')
             ->order('table_name')
             ->page($pageNum, $pageSize)
             ->select()
@@ -135,6 +138,11 @@ class GenService extends BaseService
         if ($sql === '') {
             throw new BusinessException('请输入建表语句');
         }
+        $connection = Db::connect();
+        $postgres = $connection->getConfig('type') === 'pgsql';
+        if ($postgres && preg_match('/\$(?:[a-zA-Z_][a-zA-Z0-9_]*)?\$/', $sql)) {
+            throw new BusinessException('PostgreSQL 建表语句请使用普通单引号字符串');
+        }
 
         $statements = [];
         foreach ($this->splitSqlStatements($sql) as $statement) {
@@ -149,13 +157,21 @@ class GenService extends BaseService
             $statements[] = $statement;
         }
 
+        if ($statements === []) {
+            throw new BusinessException('未能解析出表名，请检查建表语句');
+        }
+        if ($postgres) {
+            $this->createPostgresTables($connection, $statements, $operator);
+            return;
+        }
+
         $created = [];
         foreach ($statements as $statement) {
             if (!preg_match('/^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:`?([a-zA-Z0-9_]+)`?\.)?`?([a-zA-Z0-9_]+)`?/i', $statement, $m)) {
                 throw new BusinessException('未能解析出有效建表定义');
             }
             if (!empty($m[1])) {
-                $currentDb = (string) config('database.connections.mysql.database');
+                $currentDb = (string) $connection->getConfig('database');
                 if (strtolower($m[1]) !== strtolower($currentDb)) {
                     throw new BusinessException('不允许跨数据库创建数据表');
                 }
@@ -164,10 +180,30 @@ class GenService extends BaseService
             Db::execute($statement);
             $created[] = $tableName;
         }
-        if ($created === []) {
-            throw new BusinessException('未能解析出表名，请检查建表语句');
-        }
         $this->importTables(implode(',', array_unique($created)), $operator);
+    }
+
+    /** PostgreSQL 支持事务 DDL，导入元数据失败时一并回滚建表。 */
+    private function createPostgresTables(PDOConnection $connection, array $statements, string $operator): void
+    {
+        $connection->transaction(function () use ($connection, $statements, $operator): void {
+            $names = [];
+            $tablePattern = '/^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?'
+                . '(?:(?:public|"public")\.)?(?:"(?<quoted>[a-z_][a-z0-9_]*)"|(?<plain>[a-z_][a-z0-9_]*))\s*\(/i';
+            foreach ($statements as $statement) {
+                if (!preg_match($tablePattern, $statement, $match)) {
+                    throw new BusinessException('仅允许在 PostgreSQL public 模式下创建普通数据表');
+                }
+                // PostgreSQL 会折叠未加引号的标识符。生成的 PHP 与前端按小写表名对接。
+                $name = $match['quoted'] !== '' ? $match['quoted'] : strtolower($match['plain']);
+                if (strlen($name) > 63 || $name !== strtolower($name)) {
+                    throw new BusinessException('PostgreSQL 生成器要求表名为不超过 63 个字符的小写标识符');
+                }
+                $connection->execute($statement);
+                $names[] = $name;
+            }
+            $this->importTables(implode(',', $names), $operator);
+        });
     }
 
     public function update(array $data, string $operator): void
@@ -322,7 +358,7 @@ class GenService extends BaseService
 
     public function preview(int $tableId): array
     {
-        return (new GenCodeBuilder($this->find($tableId)))->preview();
+        return (new GenCodeBuilder($this->find($tableId), (string) Db::connect()->getConfig('type')))->preview();
     }
 
     public function genCode(string $tableName, bool $writeDisk = false): array
@@ -331,7 +367,7 @@ class GenService extends BaseService
         if (!$table) {
             throw new BusinessException('表配置不存在');
         }
-        $builder = new GenCodeBuilder($table);
+        $builder = new GenCodeBuilder($table, (string) Db::connect()->getConfig('type'));
         $files = $builder->files();
         $map = [];
         foreach ($files as $file) {
@@ -350,7 +386,7 @@ class GenService extends BaseService
         if (!$table) {
             throw new BusinessException('表配置不存在');
         }
-        return (new GenCodeBuilder($table))->files();
+        return (new GenCodeBuilder($table, (string) Db::connect()->getConfig('type')))->files();
     }
 
     /**
@@ -410,7 +446,11 @@ class GenService extends BaseService
 
     private function dbColumns(string $tableName): array
     {
-        $database = (string) config('database.connections.mysql.database');
+        $connection = Db::connect();
+        if ($connection->getConfig('type') === 'pgsql') {
+            return PostgresCatalog::columns($tableName);
+        }
+        $database = (string) $connection->getConfig('database');
         $rows = Db::table('information_schema.columns')
             ->where('table_schema', $database)
             ->where('table_name', $tableName)
@@ -434,11 +474,11 @@ class GenService extends BaseService
         if ($dbCols === []) {
             throw new BusinessException("表 {$tableName} 不存在");
         }
-        $database = (string) config('database.connections.mysql.database');
-        $comment = Db::table('information_schema.tables')
-            ->where('table_schema', $database)
-            ->where('table_name', $tableName)
-            ->value('table_comment');
+        $connection = Db::connect();
+        $tableQuery = $connection->getConfig('type') === 'pgsql'
+            ? PostgresCatalog::tables()
+            : Db::table('information_schema.tables')->where('table_schema', (string) $connection->getConfig('database'));
+        $comment = $tableQuery->where('table_name', $tableName)->value('table_comment');
 
         $package = (string) config('ruoyi.gen_package', 'app\\modules');
         $table = new GenTable();

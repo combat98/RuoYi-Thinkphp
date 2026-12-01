@@ -12,7 +12,7 @@ use think\facade\Db;
 
 /**
  * 业务模块过滤回归：依赖当前配置库已执行 20261128_sys_module 升级。
- * 未安装模块表时跳过，避免阻断无 MySQL 的本地环境。
+ * 未安装模块表时跳过，适用于当前配置的数据库。
  */
 function check(bool $ok, string $msg): void
 {
@@ -26,7 +26,7 @@ $app = new think\App(dirname(__DIR__));
 $app->initialize();
 
 try {
-    $tables = Db::query("SHOW TABLES LIKE 'sys_module'");
+    $tables = Db::connect()->getFields('sys_module');
 } catch (Throwable $e) {
     echo "SKIP: 无法检查 sys_module（" . $e->getMessage() . "）\n";
     exit(0);

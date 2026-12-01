@@ -113,7 +113,7 @@ try {
     }
     $request = (new think\Request())->withGet(['params' => ['beginTime' => '2026-11-01', 'endTime' => '2026-11-30']]);
     $app->instance('request', $request);
-    $config = new ConfigController($app);
+    $config = $app->make(ConfigController::class, [], true);
     $list = json_decode($config->list()->getContent(), true);
     $file = $config->export()->getData();
     $sheet = PhpOffice\PhpSpreadsheet\IOFactory::load($file);

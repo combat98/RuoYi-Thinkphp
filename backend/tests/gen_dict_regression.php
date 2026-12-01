@@ -126,7 +126,7 @@ try {
     ], JSON_THROW_ON_ERROR));
     $request->authUser = $admin;
     $app->instance('request', $request);
-    $resp = json_decode((new DictController($app))->typeEdit()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+    $resp = json_decode($app->make(DictController::class, [], true)->typeEdit()->getContent(), true, 512, JSON_THROW_ON_ERROR);
     check(($resp['code'] ?? 0) !== 200, '字典数据更新失败时类型编辑返回错误');
     check(Db::name('sys_dict_type')->where('dict_id', 1)->value('dict_type') === 'sys_old_status',
         '第二步失败时字典类型改名回滚');
@@ -138,7 +138,7 @@ try {
         'dictId' => 1, 'dictName' => '状态', 'dictType' => 'sys_new_status', 'status' => '0',
     ], JSON_THROW_ON_ERROR));
     $app->instance('request', $request);
-    $resp = json_decode((new DictController($app))->typeEdit()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+    $resp = json_decode($app->make(DictController::class, [], true)->typeEdit()->getContent(), true, 512, JSON_THROW_ON_ERROR);
     check(($resp['code'] ?? 0) === 200, '去掉故障后字典类型改名成功');
     check(Db::name('sys_dict_type')->where('dict_id', 1)->value('dict_type') === 'sys_new_status'
         && Db::name('sys_dict_data')->where('dict_code', 1)->value('dict_type') === 'sys_new_status',

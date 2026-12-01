@@ -91,7 +91,7 @@ try {
     $request->withInput(json_encode(['noticeId' => 1, 'noticeTitle' => 'Only Title Changed'], JSON_THROW_ON_ERROR));
     $request->authUser = $admin;
     $app->instance('request', $request);
-    check(body((new NoticeController($app))->edit())['code'] === 200, '仅修改公告标题请求成功');
+    check(body($app->make(NoticeController::class, [], true)->edit())['code'] === 200, '仅修改公告标题请求成功');
     $row = Db::name('sys_notice')->where('notice_id', 1)->find();
     check($row['notice_title'] === 'Only Title Changed' && (string) $row['status'] === '1',
         '未携带 status 时关闭公告保持关闭');
