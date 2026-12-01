@@ -24,10 +24,10 @@ AppID 可以出现在小程序项目配置中；**AppSecret 只写入后端 `.en
 
 ```bash
 cd backend
-php think mp:install
+php think db:upgrade
 ```
 
-该命令创建 `mp_user` 表和后台菜单，补齐旧表的 `token_version` 字段，可重复执行。要求 MySQL、空 `DB_PREFIX`，以及建表/修改表/写菜单权限。最新全量 SQL 已包含该模块，不需要重复导入全量 SQL。
+该命令会安装小程序用户表和后台菜单，补齐旧表的 `token_version` 字段，可重复执行。要求空 `DB_PREFIX`，以及建表/修改表/写菜单权限。最新全量 SQL 已包含该模块，不需要重复导入全量 SQL。
 
 后端 `.env` 的真实微信配置示例：
 

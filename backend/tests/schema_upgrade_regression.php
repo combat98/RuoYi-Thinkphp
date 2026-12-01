@@ -90,7 +90,7 @@ try {
         $statement = $pdo->prepare('SELECT RELEASE_LOCK(?)');
         $statement->execute([$lock]);
     }
-    check($upgrades->upgrade(true) === [], '旧 mp:install 入口共享迁移记录且可重复执行');
+    check($upgrades->upgrade() === [], '升级入口可重复执行且不重复写入版本');
 } catch (Throwable $exception) {
     fwrite(STDERR, "FAIL: {$exception->getMessage()}\n{$exception->getTraceAsString()}\n");
     $exit = 1;

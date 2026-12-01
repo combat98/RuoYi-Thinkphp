@@ -22,7 +22,7 @@ class SchemaUpgradeService extends BaseService
      * @return list<string> 本次完成的版本；空列表表示已是最新
      * @throws BusinessException 数据库类型不支持、基础表缺失或有其他升级进程
      */
-    public function upgrade(bool $mpOnly = false): array
+    public function upgrade(): array
     {
         $connection = Db::connect();
         $type = $connection->getConfig('type');
@@ -30,7 +30,7 @@ class SchemaUpgradeService extends BaseService
             throw new BusinessException('数据库升级需要 MySQL 或 PostgreSQL，并且 DB_PREFIX 必须为空。');
         }
         if ($type === 'pgsql') {
-            return $this->upgradePostgres($connection, $mpOnly);
+            return $this->upgradePostgres($connection);
         }
 
         // 数据库级命名锁串行化安装与升级，防止两个进程同时执行 DDL 或插入菜单。
@@ -45,7 +45,7 @@ class SchemaUpgradeService extends BaseService
                 version VARCHAR(64) NOT NULL PRIMARY KEY,
                 applied_at DATETIME NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT="项目数据库升级记录"');
-            return $this->applyVersions($connection, $mpOnly, [
+            return $this->applyVersions($connection, [
                 self::INTEGRITY => $this->upgradeIntegrity(...),
                 self::MP => $this->installMp(...),
                 self::MODULE => $this->installModule(...),
@@ -56,9 +56,9 @@ class SchemaUpgradeService extends BaseService
     }
 
     /** PostgreSQL 将 DDL、种子数据和版本记录放在同一事务内，失败后可完整重试。 */
-    private function upgradePostgres(PDOConnection $connection, bool $mpOnly): array
+    private function upgradePostgres(PDOConnection $connection): array
     {
-        return $connection->transaction(function () use ($connection, $mpOnly): array {
+        return $connection->transaction(function () use ($connection): array {
             // 事务级锁在提交或回滚后自动释放，锁范围由 PostgreSQL 限定在当前数据库。
             $rows = $connection->query("SELECT pg_try_advisory_xact_lock(hashtext('ruoyi:schema-upgrade'))::int AS acquired");
             if ((int) ($rows[0]['acquired'] ?? 0) !== 1) {
@@ -72,7 +72,7 @@ class SchemaUpgradeService extends BaseService
                 applied_at TIMESTAMP(0) NOT NULL
             )');
 
-            return $this->applyVersions($connection, $mpOnly, [
+            return $this->applyVersions($connection, [
                 self::INTEGRITY => fn () => $this->upgradePostgresIntegrity($connection),
                 self::MP => fn () => $this->executePostgresMigration(self::MP),
                 self::MODULE => fn () => $this->executePostgresMigration(self::MODULE),
@@ -85,10 +85,10 @@ class SchemaUpgradeService extends BaseService
      * @param array<string, callable> $steps
      * @return list<string>
      */
-    private function applyVersions(PDOConnection $connection, bool $mpOnly, array $steps): array
+    private function applyVersions(PDOConnection $connection, array $steps): array
     {
         $completed = [];
-        foreach ($mpOnly ? [self::MP => $steps[self::MP]] : $steps as $version => $apply) {
+        foreach ($steps as $version => $apply) {
             if ($connection->table('ruoyi_migration')->where('version', $version)->find()) {
                 continue;
             }
@@ -160,7 +160,7 @@ class SchemaUpgradeService extends BaseService
         }
     }
 
-    /** 与历史 mp:install 共用安装脚本，保持菜单和令牌版本字段一致。 */
+    /** 安装小程序用户表与后台菜单，并补齐历史表的令牌版本字段。 */
     private function installMp(): void
     {
         $this->executeFile('patch_mp_user.sql');

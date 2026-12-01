@@ -125,7 +125,6 @@ app/command/DbUpgradeCommand.php
 app/command/GenerateCommand.php
 app/command/JobRunCommand.php
 app/command/JobScheduleCommand.php
-app/command/MpInstallCommand.php
 app/command/RuntimeCleanCommand.php
 app/core/BaseController.php
 app/job/ExportJob.php
@@ -219,7 +218,7 @@ tests/user_gen_regression.php
 - `composer validate --strict --no-check-publish`、`composer dump-autoload -o --strict-psr`、`composer check-platform-reqs` 均通过。
 - `composer lint` 检查 182 个 PHP 文件，`composer test` 执行 14 个回归脚本，均通过。回归包含 MySQL 8 与 PostgreSQL 15 的独立测试数据库。
 - 逐文件比较了 6 个路由入口及 161 条声明，改动限于迁移后的类引用。MySQL 与 PostgreSQL 各通过 23 项实际 HTTP 检查，覆盖后台登录鉴权、动态菜单、系统管理、操作日志、数据库监控、OpenAPI、定时任务和小程序模拟登录。
-- 验证了 `AppInit` 与队列处理事件、同步队列、临时 SQLite 数据库队列入队及执行，还有 `db:upgrade`、`mp:install`、`job:schedule --once`、`job:run` 和 `gen:code`。
+- 验证了 `AppInit` 与队列处理事件、同步队列、临时 SQLite 数据库队列入队及执行，还有 `db:upgrade`、`job:schedule --once`、`job:run` 和 `gen:code`。
 
 ## 兼容和部署
 

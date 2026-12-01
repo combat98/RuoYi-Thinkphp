@@ -76,14 +76,14 @@ try {
     } finally {
         $pdo->rollBack();
     }
-    check($upgrade->upgrade() === [] && $upgrade->upgrade(true) === [], '全量 SQL 已包含所有升级版本');
+    check($upgrade->upgrade() === [], '全量 SQL 已包含所有升级版本');
     check(Db::connect()->getFields('mp_user') !== [] && Db::connect()->getFields('sys_module') !== [],
         '单文件导入创建小程序与业务模块的表');
     check((int) Db::name('sys_menu')->where('perms', 'mp:user:list')->count() === 1, '小程序菜单只安装一次');
     check((int) Db::name('sys_menu')->where('perms', 'system:module:list')->value('module_id') > 0, '模块管理菜单归入系统模块');
     $pdo->exec("ALTER TABLE mp_user DROP COLUMN token_version;
         DELETE FROM ruoyi_migration WHERE version = '20261113_mp_install'");
-    check($upgrade->upgrade(true) === ['20261113_mp_install']
+    check($upgrade->upgrade() === ['20261113_mp_install']
         && isset(Db::connect()->getFields('mp_user')['token_version']), '小程序历史表可补齐令牌版本字段');
     $pdo->exec("DELETE FROM sys_role_menu WHERE menu_id IN (
             SELECT menu_id FROM sys_menu WHERE perms LIKE 'system:module:%'
