@@ -4,7 +4,7 @@ declare(strict_types=1);
 // SQLite 内存库；不访问业务数据。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\gen\GenCodeBuilder;
+use app\modules\generator\support\GenCodeBuilder;
 use app\modules\generator\model\GenTable;
 use app\modules\generator\model\GenTableColumn;
 use app\modules\generator\service\GenService;

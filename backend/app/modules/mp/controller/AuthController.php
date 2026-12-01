@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\mp\controller;
 
-use app\common\http\CamelCase;
-use app\exception\BusinessException;
+use app\common\utils\CamelCase;
+use app\core\exception\BusinessException;
 use app\core\BaseController;
 use app\modules\mp\service\MpAuthService;
 use app\modules\mp\service\MpTokenService;

@@ -3,17 +3,17 @@ declare(strict_types=1);
 
 namespace app\modules\system\service;
 
-use app\common\auth\Password;
-use app\common\auth\TokenService;
-use app\common\excel\ExcelImport;
-use app\common\http\AuditFields;
-use app\common\http\DateRange;
-use app\common\http\HttpStatus;
-use app\common\security\DataScope;
-use app\common\security\MenuBuilder;
-use app\common\security\TreeTraversal;
-use app\exception\BusinessException;
-use app\exception\InputException;
+use app\modules\system\security\Password;
+use app\modules\system\security\TokenService;
+use app\infrastructure\excel\ExcelImport;
+use app\common\utils\AuditFields;
+use app\infrastructure\database\DateRange;
+use app\core\http\response\HttpStatus;
+use app\modules\system\security\DataScope;
+use app\modules\system\support\MenuBuilder;
+use app\common\utils\TreeTraversal;
+use app\core\exception\BusinessException;
+use app\core\exception\InputException;
 use app\core\BaseService;
 use app\modules\system\model\SysConfig;
 use app\modules\system\model\SysDept;

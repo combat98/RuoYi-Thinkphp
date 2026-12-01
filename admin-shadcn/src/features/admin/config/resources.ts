@@ -99,13 +99,7 @@ resources.modules = {
 resources.menus.fields.push(
   { name: 'query', label: '路由参数', formOnly: true },
   { name: 'routeName', label: '路由名称', formOnly: true },
-  {
-    name: 'moduleId',
-    label: '所属模块',
-    formOnly: true,
-    // 菜单页挂载后按业务模块填充选项
-    options: [],
-  },
+  // 菜单默认归属当前模块 Tab，表单不再展示「所属模块」
   {
     name: 'isFrame',
     label: '是否外链',

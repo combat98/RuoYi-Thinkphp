@@ -3,13 +3,13 @@ declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
 
-use app\common\database\PostgresCatalog;
-use app\common\database\PostgresConnection;
-use app\exception\BusinessException;
+use app\infrastructure\database\PostgresCatalog;
+use app\infrastructure\database\PostgresConnection;
+use app\core\exception\BusinessException;
 use app\modules\generator\service\GenService;
 use app\modules\system\model\SysUser;
 use app\modules\system\service\NoticeService;
-use app\modules\system\service\SchemaUpgradeService;
+use app\infrastructure\database\SchemaUpgradeService;
 use app\modules\system\service\UserService;
 use think\facade\Db;
 

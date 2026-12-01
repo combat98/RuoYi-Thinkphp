@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\command;
 
-use app\exception\BusinessException;
-use app\modules\system\service\SchemaUpgradeService;
+use app\core\exception\BusinessException;
+use app\infrastructure\database\SchemaUpgradeService;
 use think\console\Command;
 use think\console\Input;
 use think\console\Output;
@@ -19,7 +19,7 @@ class MpInstallCommand extends Command
     protected function execute(Input $input, Output $output): int
     {
         try {
-            (new SchemaUpgradeService())->upgrade(true);
+            $this->app->make(SchemaUpgradeService::class)->upgrade(true);
             $output->writeln('小程序用户表和后台菜单已就绪；重新登录后台可加载新菜单。');
             return 0;
         } catch (\Throwable $exception) {

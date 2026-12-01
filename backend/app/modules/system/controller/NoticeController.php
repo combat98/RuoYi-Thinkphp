@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace app\modules\system\controller;
 
-use app\common\attribute\OperLog;
-use app\common\http\AjaxResult;
-use app\common\http\CamelCase;
-use app\common\security\PermissionService;
+use app\infrastructure\logging\OperLog;
+use app\core\http\response\AjaxResult;
+use app\common\utils\CamelCase;
+use app\modules\system\security\PermissionService;
 use app\core\BaseController;
 use think\App;
 use app\modules\system\service\NoticeService;

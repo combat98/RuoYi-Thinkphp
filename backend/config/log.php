@@ -6,7 +6,8 @@
 return [
     // 默认日志记录通道
     'default'      => 'file',
-    // 日志记录级别
+    // 日志级别白名单：空数组记录所有级别，填写后仅记录列出的级别。
+    // 例如 ['warning', 'error'] 只记录这两级，critical 等级需显式添加。
     'level'        => [],
     // 日志类型记录的通道 ['error'=>'email',...]
     'type_channel' => [],

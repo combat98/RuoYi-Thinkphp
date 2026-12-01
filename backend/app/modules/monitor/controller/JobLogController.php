@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\monitor\controller;
 
-use app\common\attribute\OperLog as OperLogAttr;
-use app\common\http\CamelCase;
+use app\infrastructure\logging\OperLog as OperLogAttr;
+use app\common\utils\CamelCase;
 use app\core\BaseController;
 use think\App;
 use app\modules\monitor\service\JobService;

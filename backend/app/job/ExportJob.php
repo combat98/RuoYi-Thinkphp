@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\job;
 
-use app\common\excel\ExcelExport;
+use app\infrastructure\excel\ExcelExport;
 use think\queue\Job;
 
 /**

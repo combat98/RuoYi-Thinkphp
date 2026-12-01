@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace app\modules\monitor\controller;
 
-use app\common\attribute\OperLog;
-use app\common\cache\CacheDriver;
-use app\common\cache\FileMonitor;
-use app\common\cache\RedisMonitor;
+use app\infrastructure\logging\OperLog;
+use app\infrastructure\cache\CacheDriver;
+use app\infrastructure\cache\FileMonitor;
+use app\infrastructure\cache\RedisMonitor;
 use app\core\BaseController;
 
 class CacheController extends BaseController

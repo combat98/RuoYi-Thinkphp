@@ -3,10 +3,11 @@ declare(strict_types=1);
 
 namespace app\modules\system\model;
 
-use app\common\auth\Password;
-use app\core\BaseModel;
+use app\core\auth\AuthenticatedUser;
+use app\modules\system\security\Password;
+use app\infrastructure\database\BaseModel;
 
-class SysUser extends BaseModel
+class SysUser extends BaseModel implements AuthenticatedUser
 {
     protected $name = 'sys_user';
     protected $pk = 'user_id';
@@ -16,6 +17,18 @@ class SysUser extends BaseModel
         'login_date'      => 'datetime',
         'pwd_update_date' => 'datetime',
     ];
+
+    /** 显式提供后台账号 ID，框架层无需了解数据列名。 */
+    public function getAuthId(): int
+    {
+        return (int) $this->user_id;
+    }
+
+    /** 提供操作审计使用的后台账号名。 */
+    public function getAuthUsername(): string
+    {
+        return (string) $this->user_name;
+    }
 
     public static function onBeforeInsert(SysUser $model): void
     {

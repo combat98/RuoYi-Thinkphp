@@ -1,5 +1,5 @@
 <?php
 // 全局中间件定义文件
 return [
-    \app\middleware\CorsMiddleware::class,
+    \app\core\http\middleware\CorsMiddleware::class,
 ];

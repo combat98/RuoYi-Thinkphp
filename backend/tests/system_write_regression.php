@@ -4,9 +4,9 @@ declare(strict_types=1);
 // 本轮修复的定向回归：仅使用 SQLite 内存库及临时文件缓存。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\auth\TokenService;
-use app\exception\BusinessException;
-use app\middleware\OperLogMiddleware;
+use app\modules\system\security\TokenService;
+use app\core\exception\BusinessException;
+use app\infrastructure\logging\OperLogMiddleware;
 use app\modules\system\controller\DeptController;
 use app\modules\system\controller\DictController;
 use app\modules\system\controller\PostController;

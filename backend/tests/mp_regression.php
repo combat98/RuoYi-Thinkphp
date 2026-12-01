@@ -4,8 +4,8 @@ declare(strict_types=1);
 // php tests/mp_regression.php：SQLite 内存库 + 独立临时缓存，不访问业务数据库。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\auth\TokenService;
-use app\middleware\MpAuthMiddleware;
+use app\modules\system\security\TokenService;
+use app\modules\mp\middleware\MpAuthMiddleware;
 use app\modules\mp\controller\AuthController;
 use app\modules\mp\service\MpAuthService;
 use app\modules\mp\service\MpTokenService;

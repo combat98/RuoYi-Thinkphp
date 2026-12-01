@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-use app\middleware\AuthMiddleware;
-use app\middleware\OperLogMiddleware;
-use app\middleware\PermissionMiddleware as Perm;
+use app\modules\system\middleware\AuthMiddleware;
+use app\infrastructure\logging\OperLogMiddleware;
+use app\modules\system\middleware\PermissionMiddleware as Perm;
 use app\modules\system\controller\CommonController;
 use app\modules\system\controller\ConfigController;
 use app\modules\system\controller\DeptController;

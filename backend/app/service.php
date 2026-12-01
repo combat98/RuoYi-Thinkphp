@@ -1,8 +1,8 @@
 <?php
 
-use app\core\AppService;
+use app\infrastructure\cache\CacheServiceProvider;
 
 // 系统服务定义（全局初始化完成后执行）
 return [
-    AppService::class,
+    CacheServiceProvider::class,
 ];

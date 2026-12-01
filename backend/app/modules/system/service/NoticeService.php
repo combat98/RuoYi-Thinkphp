@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\system\service;
 
-use app\common\http\AuditFields;
-use app\common\security\DataScope;
-use app\exception\BusinessException;
+use app\common\utils\AuditFields;
+use app\modules\system\security\DataScope;
+use app\core\exception\BusinessException;
 use app\core\BaseService;
 use app\modules\system\model\SysNotice;
 use app\modules\system\model\SysNoticeRead;

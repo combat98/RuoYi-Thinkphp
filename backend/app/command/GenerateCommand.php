@@ -28,7 +28,7 @@ class GenerateCommand extends Command
         $tableName = (string) $input->getArgument('tableName');
         $writeDisk = (bool) $input->getOption('write');
         try {
-            $files = (new GenService())->genCode($tableName, $writeDisk);
+            $files = $this->app->make(GenService::class)->genCode($tableName, $writeDisk);
             $output->writeln(sprintf('<info> generated %d templates for %s</info>', count($files), $tableName));
             return 0;
         } catch (\Throwable $e) {

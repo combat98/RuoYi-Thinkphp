@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\auth\validate;
 
-use app\common\auth\Password;
+use app\modules\system\security\Password;
 use think\Validate;
 
 /**

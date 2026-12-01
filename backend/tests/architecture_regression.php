@@ -4,16 +4,16 @@ declare(strict_types=1);
 // SQLite 内存库和临时文件：验证分层调整后的真实业务行为，不访问现有业务数据库。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\security\TreeTraversal;
-use app\exception\BusinessException;
-use app\exception\InputException;
-use app\core\ExceptionHandle;
+use app\common\utils\TreeTraversal;
+use app\core\exception\BusinessException;
+use app\core\exception\InputException;
+use app\core\exception\ExceptionHandle;
 use app\modules\generator\service\GenService;
 use app\modules\system\controller\ConfigController;
 use app\modules\system\model\SysUser;
 use app\modules\system\service\DeptService;
 use app\modules\system\service\MenuService;
-use app\modules\system\service\SchemaUpgradeService;
+use app\infrastructure\database\SchemaUpgradeService;
 use think\facade\Db;
 
 /** 失败立即中止当前脚本，由统一运行器汇总结果。 */
@@ -49,6 +49,13 @@ $app->config->set(['default' => 'architecture', 'stores' => ['architecture' => [
 ]]], 'cache');
 $exit = 0;
 try {
+    check($app->make(think\Request::class) instanceof app\core\http\Request
+        && $app->make(think\exception\Handle::class) instanceof ExceptionHandle,
+        '框架请求和异常处理绑定使用新路径');
+    check(class_exists(app\infrastructure\database\BaseModel::class)
+        && class_exists(app\modules\system\middleware\AuthMiddleware::class),
+        'ORM 基类和后台认证中间件使用新路径自动加载');
+
     $handler = new ExceptionHandle($app);
     $request = new think\Request();
     $unknown = $handler->render($request, new RuntimeException('SQL secret /private/database'));

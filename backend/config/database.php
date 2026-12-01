@@ -43,7 +43,7 @@ return [
             'charset'  => env('DB_CHARSET', 'utf8mb4'),
         ] + $sharedConnection,
         'pgsql' => [
-            'type'     => \app\common\database\PostgresConnection::class,
+            'type'     => \app\infrastructure\database\PostgresConnection::class,
             'username' => env('DB_USER', 'postgres'),
             'hostport' => env('DB_PORT', '5432'),
             'charset'  => env('DB_CHARSET', 'utf8'),

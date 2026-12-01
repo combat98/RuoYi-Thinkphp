@@ -121,18 +121,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="所属模块" prop="moduleId">
-              <el-select v-model="form.moduleId" placeholder="选择所属模块" style="width: 100%">
-                <el-option
-                  v-for="item in moduleOptions"
-                  :key="item.moduleId"
-                  :label="item.moduleName"
-                  :value="item.moduleId"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
+          <!-- 默认归属当前模块 Tab，表单不再展示「所属模块」 -->
           <el-col :span="12" v-if="form.menuType != 'F'">
             <el-form-item label="菜单图标" prop="icon">
               <el-popover placement="bottom-start" :width="540" trigger="click">

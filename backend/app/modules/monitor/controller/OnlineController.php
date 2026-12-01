@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\monitor\controller;
 
-use app\common\auth\TokenService;
+use app\modules\system\security\TokenService;
 use app\core\BaseController;
 use think\App;
 

@@ -3,14 +3,14 @@ declare(strict_types=1);
 
 namespace app\modules\system\service;
 
-use app\common\auth\TokenService;
-use app\common\excel\ExcelExport;
-use app\common\http\DateRange;
-use app\common\http\HttpStatus;
-use app\common\security\DataScope;
-use app\common\security\MenuBuilder;
-use app\common\security\PermissionService;
-use app\exception\BusinessException;
+use app\modules\system\security\TokenService;
+use app\infrastructure\excel\ExcelExport;
+use app\infrastructure\database\DateRange;
+use app\core\http\response\HttpStatus;
+use app\modules\system\security\DataScope;
+use app\modules\system\support\MenuBuilder;
+use app\modules\system\security\PermissionService;
+use app\core\exception\BusinessException;
 use app\core\BaseService;
 use app\modules\system\model\SysDept;
 use app\modules\system\model\SysRole;
@@ -51,6 +51,33 @@ class RoleService extends BaseService
             throw new BusinessException('角色不存在');
         }
         return $role->toArray();
+    }
+
+    /**
+     * 分页查询角色已分配或未分配的用户，两类列表共用操作者的数据范围。
+     * @return array{0: array, 1: int}
+     */
+    public function listRoleUsers(
+        int $roleId,
+        bool $allocated,
+        mixed $userName,
+        int $pageNum,
+        int $pageSize,
+        SysUser $operator,
+    ): array {
+        $userIds = Db::name('sys_user_role')->where('role_id', $roleId)->column('user_id');
+        $query = SysUser::where('del_flag', '0');
+        if ($allocated) {
+            $query->whereIn('user_id', $userIds ?: [0]);
+        } elseif ($userIds) {
+            $query->whereNotIn('user_id', $userIds);
+        }
+        DataScope::applyUserQuery($query, $operator);
+        if ($userName) {
+            $query->whereLike('user_name', '%' . $userName . '%');
+        }
+        $total = (clone $query)->count();
+        return [$query->page($pageNum, $pageSize)->select()->toArray(), $total];
     }
 
     public function create(array $data, string $operator, SysUser $operatorUser): void

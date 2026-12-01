@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\mp\service;
 
-use app\exception\BusinessException;
+use app\core\exception\BusinessException;
 use app\core\BaseService;
 use think\facade\Cache;
 

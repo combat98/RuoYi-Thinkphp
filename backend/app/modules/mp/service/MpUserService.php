@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\mp\service;
 
-use app\common\http\DateRange;
-use app\exception\BusinessException;
+use app\infrastructure\database\DateRange;
+use app\core\exception\BusinessException;
 use app\core\BaseService;
 use app\modules\mp\model\MpUser;
 use think\facade\Db;

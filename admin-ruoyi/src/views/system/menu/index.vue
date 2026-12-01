@@ -1,14 +1,23 @@
 <template>
    <div class="app-container">
-      <!-- 若依默认下划线 Tab，仅切换模块；下方共用一份列表 -->
-      <el-tabs v-model="activeModuleTab" class="menu-module-tabs" @tab-change="handleModuleTabChange">
-         <el-tab-pane
+      <!-- 小诺风格按钮组切换模块；下方共用一份列表 -->
+      <el-radio-group
+         v-if="moduleOptions.length"
+         v-model="activeModuleTab"
+         class="menu-module-switch"
+         @change="handleModuleTabChange"
+      >
+         <el-radio-button
             v-for="item in moduleOptions"
             :key="item.moduleId"
-            :label="item.moduleName"
-            :name="String(item.moduleId)"
-         />
-      </el-tabs>
+            :value="String(item.moduleId)"
+         >
+            <span class="menu-module-switch__label">
+               <svg-icon :icon-class="item.icon || 'component'" class="menu-module-switch__icon" />
+               <span>{{ item.moduleName }}</span>
+            </span>
+         </el-radio-button>
+      </el-radio-group>
 
       <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
          <el-form-item label="菜单名称" prop="menuName">
@@ -135,18 +144,7 @@
                      </el-radio-group>
                   </el-form-item>
                </el-col>
-               <el-col :span="24">
-                  <el-form-item label="所属模块" prop="moduleId">
-                     <el-select v-model="form.moduleId" placeholder="选择所属模块" style="width: 100%">
-                        <el-option
-                           v-for="item in moduleOptions"
-                           :key="item.moduleId"
-                           :label="item.moduleName"
-                           :value="item.moduleId"
-                        />
-                     </el-select>
-                  </el-form-item>
-               </el-col>
+               <!-- 默认归属当前模块 Tab，表单不再展示「所属模块」 -->
                <el-col :span="12" v-if="form.menuType != 'F'">
                   <el-form-item label="菜单图标" prop="icon">
                      <el-popover
@@ -565,11 +563,22 @@ function handleDelete(row) {
 </script>
 
 <style scoped>
-/* 空页签不占高度，列表仍在下方共用，保持若依默认下划线 Tab 观感 */
-.menu-module-tabs :deep(.el-tabs__header) {
+/* 模块切换：连体按钮组，选中项主色填充（对齐小诺） */
+.menu-module-switch {
   margin-bottom: 12px;
 }
-.menu-module-tabs :deep(.el-tabs__content) {
-  display: none;
+.menu-module-switch__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.menu-module-switch__icon {
+  width: 14px;
+  height: 14px;
+}
+.menu-module-switch :deep(.el-radio-button__inner) {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
 }
 </style>

@@ -3,16 +3,13 @@ declare(strict_types=1);
 
 namespace app\modules\system\controller;
 
-use app\common\attribute\OperLog;
-use app\common\http\CamelCase;
-use app\common\security\DataScope;
-use app\common\security\PermissionService;
+use app\infrastructure\logging\OperLog;
+use app\common\utils\CamelCase;
+use app\modules\system\security\PermissionService;
 use app\core\BaseController;
 use think\App;
-use app\modules\system\model\SysUser;
 use app\modules\system\service\RoleService;
 use app\modules\system\validate\RoleValidate;
-use think\facade\Db;
 
 class RoleController extends BaseController
 {
@@ -132,32 +129,25 @@ class RoleController extends BaseController
 
     public function allocatedList()
     {
-        $roleId = (int) $this->request->param('roleId', 0);
-        $userIds = Db::name('sys_user_role')->where('role_id', $roleId)->column('user_id');
-        $query = SysUser::where('del_flag', '0')->whereIn('user_id', $userIds ?: [0]);
-        DataScope::applyUserQuery($query, $this->getAuthUser());
-        if ($name = $this->request->param('userName')) {
-            $query->whereLike('user_name', '%' . $name . '%');
-        }
-        $total = (clone $query)->count();
-        $rows = $query->page($this->pageNum(), $this->pageSize())->select()->toArray();
-        return $this->table($rows, $total);
+        return $this->roleUsers(true);
     }
 
     public function unallocatedList()
     {
-        $roleId = (int) $this->request->param('roleId', 0);
-        $userIds = Db::name('sys_user_role')->where('role_id', $roleId)->column('user_id');
-        $query = SysUser::where('del_flag', '0');
-        DataScope::applyUserQuery($query, $this->getAuthUser());
-        if ($userIds) {
-            $query->whereNotIn('user_id', $userIds);
-        }
-        if ($name = $this->request->param('userName')) {
-            $query->whereLike('user_name', '%' . $name . '%');
-        }
-        $total = (clone $query)->count();
-        $rows = $query->page($this->pageNum(), $this->pageSize())->select()->toArray();
+        return $this->roleUsers(false);
+    }
+
+    /** 两个角色成员入口使用相同的请求和分页参数。 */
+    private function roleUsers(bool $allocated)
+    {
+        [$rows, $total] = $this->service->listRoleUsers(
+            (int) $this->request->param('roleId', 0),
+            $allocated,
+            $this->request->param('userName'),
+            $this->pageNum(),
+            $this->pageSize(),
+            $this->requireAuthUser(),
+        );
         return $this->table($rows, $total);
     }
 

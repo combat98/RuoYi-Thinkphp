@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-use app\middleware\AuthMiddleware;
-use app\middleware\OperLogMiddleware;
+use app\modules\system\middleware\AuthMiddleware;
+use app\infrastructure\logging\OperLogMiddleware;
 use app\modules\auth\controller\AuthController;
 use think\facade\Route;
 

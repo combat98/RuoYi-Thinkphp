@@ -5,7 +5,7 @@ use think\facade\Route;
 
 // 健康检查
 Route::get('/', static function () {
-    return \app\common\http\AjaxResult::success('RuoYi-ThinkPHP 服务运行正常');
+    return \app\core\http\response\AjaxResult::success('RuoYi-ThinkPHP 服务运行正常');
 });
 
 // 各业务模块自行声明路由与中间件：

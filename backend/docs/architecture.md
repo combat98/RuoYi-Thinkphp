@@ -1,106 +1,34 @@
-# 后端架构说明
+# 后端架构
 
-## 分层
+RuoYi-ThinkPHP 是按领域组织的模块化单体。ThinkPHP 8 负责 HTTP、容器、事件与命令，Think ORM 负责模型和数据库访问。业务模块对外沿用当前的若依 API 契约。
 
-```text
-Controller  →  参数绑定 / 权限注解 / 调用 Service
-Service     →  业务逻辑 / 事务 / 数据权限
-Model       →  数据库访问（Think ORM）
-common/*    →  跨模块技术能力（认证、缓存、安全、HTTP 辅助）
-```
+## 目录职责
 
-控制器保持薄：只做请求转换与响应封装。业务规则落在 `app/modules/*/service`。
+- `app/core` 提供控制器和服务基类、认证身份契约、请求对象、CORS、统一响应及异常处理。控制器通过 `AuthenticatedUser` 读取账号标识，不需要依赖后台账号模型。
+- `app/infrastructure` 提供数据库连接与升级、ORM 基类、缓存、日志、文件和 Excel 适配。`http/AddressUtils.php` 管理请求来源信息的解析。审计数据模型归日志基础设施，监控模块负责对外查询。
+- `app/common/utils` 保存无业务模块依赖的格式转换、树遍历、字符串、日期和审计字段工具。
+- `app/modules` 存放业务实现。控制器接收参数与包装响应，服务协调业务规则和事务，模型负责 ORM 关联和持久化，验证器负责输入校验。复杂查询和数据对象可按需提取。
+- `app/command` 与 `app/job` 提供 ThinkPHP 命令和队列处理器。定时任务的 Cron、调度与任务 Bean 由 `monitor/scheduler` 负责。
 
-## 依赖注入（ThinkPHP 原生 IoC）
+## 业务模块
 
-优先使用框架容器与**构造函数注入**，不重复封装容器，不强制 Interface。
+- `auth` 编排后台登录、验证码、登出和登录后的信息查询。
+- `system` 管理后台账号、组织、角色、权限、会话、菜单和系统配置。后台认证与权限中间件归该模块。
+- `monitor` 提供运行监控、数据库监控、审计查询和定时任务。
+- `mp` 管理小程序身份、令牌和账号。小程序认证与登录限流中间件由该模块维护。
+- `generator` 负责代码生成、元数据配置与 OpenAPI。生成代码和 OpenAPI 声明都由该模块维护。
 
-| 场景 | 做法 |
-| --- | --- |
-| Controller → Service | 构造函数注入，`parent::__construct($app)` 保留 BaseController 初始化 |
-| Service → Service / 基础设施 | 构造函数注入 |
-| Model / DTO / Exception / 临时值对象 | 允许直接 `new` |
-| 业务方法内 | **禁止**随意 `new XxxService`；避免滥用 `app()` |
-| AppService::register | 默认不 bind 业务类；仅接口别名或无法自动构造的对象才显式绑定 |
+当前直接的跨模块依赖从 `auth`、`monitor`、`mp`、`generator` 指向 `system`，共用技术能力通过基础设施和核心契约访问。
 
-示例：
+## 框架入口与容器
 
-```php
-class UserController extends BaseController
-{
-    public function __construct(
-        App $app,
-        protected UserService $service,
-    ) {
-        parent::__construct($app);
-    }
-}
+- `app/provider.php` 绑定框架 Request 与异常处理器，`app/service.php` 注册缓存服务提供者，`app/middleware.php` 注册全局 CORS，`app/event.php` 定义事件入口。ThinkPHP 从上述固定路径加载配置。
+- `route/app.php` 按原顺序扫描模块主路由与 `routes/*.php` 片段。API 权限和日志中间件在各路由组声明。
+- Composer 通过 PSR-4 将 `app` 命名空间映射到 `app/`。业务依赖优先通过构造函数注入，控制器调用 `parent::__construct($app)`，命令从 ThinkPHP 容器解析业务服务。服务对象通过方法参数接收当前用户与请求数据。
+- 已生成模块和自定义扩展统一使用新命名空间。若代码仍引用旧路径，按迁移清单更新导入。
 
-class AuthService extends BaseService
-{
-    public function __construct(
-        private TokenService $tokenService = new TokenService(),
-        private ModuleService $moduleService = new ModuleService(),
-    ) {
-    }
-}
-```
+## 数据库与验证
 
-参数上的 `= new Concrete()` 仅方便测试/命令行直接 `new`；线上由容器解析具体类。
+数据库升级继续使用 `php think db:upgrade`。MySQL 和 PostgreSQL 的初始化方式见后端 README。回归入口使用 `composer lint` 和 `composer test`，后者为每个脚本创建独立 PHP 进程。
 
-约束：
-
-- Service、中间件依赖对象须**无请求态可变状态**（不要把当前用户、Request 存成共享属性），尤其 `php think run` 进程常驻时容器可能复用实例。
-- 用户 / 请求上下文从方法参数或 `$request->authUser` 传入，不放入单例字段。
-
-## 模块划分
-
-业务代码统一在 `app/modules`：
-
-| 模块 | 目录 | 职责 |
-| --- | --- | --- |
-| auth | `app/modules/auth` | 后台登录、验证码、登出、登录用户信息 |
-| system | `app/modules/system` | 用户、角色、公告、部门和菜单等系统管理业务 |
-| monitor | `app/modules/monitor` | 定时任务、执行日志和服务器探测 |
-| mp | `app/modules/mp` | 微信小程序登录、令牌、用户 |
-| generator | `app/modules/generator` | 代码生成、OpenAPI 文档 |
-| install | `app/modules/install`（或 command + SchemaUpgrade） | 数据库升级与安装版本记录 |
-
-各模块路由放在同目录 `route.php`（代码生成片段可用 `routes/*.php`），由 `route/app.php` 自动扫描加载；鉴权与权限中间件在模块路由内自行声明。
-
-跨模块能力放在 `app/common`：
-
-- `common/auth`：Token、验证码、密码
-- `common/security`：权限、菜单构建、数据权限（含 `PermissionService`）
-- `common/job`、`common/cache`、`common/http` 等
-
-## 命名空间约定
-
-```text
-app\modules\system\controller\UserController
-app\modules\system\service\UserService
-app\modules\system\model\SysUser
-
-app\modules\auth\controller\AuthController
-app\modules\auth\service\AuthService
-```
-
-新增业务服务时，放入与控制器同模块目录。不要在 `app/service` 根目录继续平铺业务类。
-
-## 前端对接
-
-`admin-ruoyi/` 为 RuoYi-Vue3 管理端；另有 `admin-geeker/`、`admin-shadcn/` 可选前端。接口路径与权限标识保持与若依约定一致，前端目录调整不影响对外 API。
-
-## 边界与兼容
-
-- Service 接收显式业务参数和操作人；返回数据而非 HTTP 下载响应。用户导出数据由服务准备，文件响应由控制器创建。
-- `common/gen` 负责代码渲染和元数据工具；生成管理业务在 generator 模块。
-- 部门与菜单的业务规则在对应 Service，树遍历复用 `common/security/TreeTraversal`，使用访问集合防止历史环数据导致死循环。
-- `core` 只存放实际基础类。`app/provider.php`、`app/service.php`、`app/middleware.php` 是 ThinkPHP 硬编码入口，必须留在 `app/` 根目录，不要挪到 `core` 或做转发。
-- 新生成模块同时包含 Service 和 Validate。路由放在各模块 `route.php`（或 `routes/*.php` 片段），由 `route/app.php` 自动加载。
-- `BusinessException` 和 `InputException` 表示允许展示的预期失败；其他异常记录日志并返回通用 JSON，调试开关不改变接口格式。
-
-## 验证与升级
-
-运行 `composer lint`、`composer test`；测试运行器为每个回归脚本启动独立 PHP 进程，避免全局函数及容器状态相互污染。
-数据库更新使用 `php think db:upgrade`，按字段和索引状态兼容历史补丁，版本记录在 `ruoyi_migration`。详见 [后端开发说明](../README.md)。
+[文件迁移清单](app-restructure.md)

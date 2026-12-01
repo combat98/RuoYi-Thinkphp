@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 namespace app\core;
 
-use app\common\http\AjaxResult;
-use app\common\http\AuditFields;
-use app\common\http\CamelCase;
-use app\common\http\HttpStatus;
-use app\exception\BusinessException;
-use app\modules\system\model\SysUser;
+use app\core\http\response\AjaxResult;
+use app\common\utils\AuditFields;
+use app\common\utils\CamelCase;
+use app\core\http\response\HttpStatus;
+use app\core\exception\BusinessException;
+use app\core\auth\AuthenticatedUser;
 use think\App;
 use think\exception\ValidateException;
 use think\Response;
@@ -257,16 +257,16 @@ abstract class BaseController
     /**
      * 从请求中取当前登录用户模型（未登录或类型不符时返回 null）
      */
-    protected function getAuthUser(): ?SysUser
+    protected function getAuthUser(): ?AuthenticatedUser
     {
         $user = $this->request->authUser ?? null;
-        return $user instanceof SysUser ? $user : null;
+        return $user instanceof AuthenticatedUser ? $user : null;
     }
 
     /**
      * 写操作必须取得登录用户；缺失时抛出未授权业务异常，避免空操作人绕过数据权限
      */
-    protected function requireAuthUser(): SysUser
+    protected function requireAuthUser(): AuthenticatedUser
     {
         return $this->getAuthUser()
             ?? throw new BusinessException('登录已失效，请重新登录', HttpStatus::UNAUTHORIZED);
@@ -286,7 +286,7 @@ abstract class BaseController
      */
     protected function getUserId(): int
     {
-        return (int) ($this->getAuthUser()?->user_id ?? 0);
+        return $this->getAuthUser()?->getAuthId() ?? 0;
     }
 
     /**
@@ -294,7 +294,7 @@ abstract class BaseController
      */
     protected function getUsername(): string
     {
-        return (string) ($this->getAuthUser()?->user_name ?? '');
+        return $this->getAuthUser()?->getAuthUsername() ?? '';
     }
 
     /**

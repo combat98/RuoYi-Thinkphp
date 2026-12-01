@@ -4,8 +4,8 @@ declare(strict_types=1);
 // php tests/user_gen_regression.php：SQLite 内存库及临时文件，不访问业务数据库。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\gen\GenCodeBuilder;
-use app\middleware\AuthMiddleware;
+use app\modules\generator\support\GenCodeBuilder;
+use app\modules\system\middleware\AuthMiddleware;
 use app\modules\generator\model\GenTable;
 use app\modules\generator\model\GenTableColumn;
 use app\modules\system\controller\UserController;

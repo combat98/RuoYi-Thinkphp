@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace app\modules\auth\controller;
 
-use app\common\auth\Password;
-use app\common\auth\TokenService;
-use app\common\http\AjaxResult;
-use app\common\http\CamelCase;
+use app\modules\system\security\Password;
+use app\modules\system\security\TokenService;
+use app\core\http\response\AjaxResult;
+use app\common\utils\CamelCase;
 use app\core\BaseController;
 use app\modules\auth\service\AuthService;
 use app\modules\auth\validate\AuthValidate;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 // SQLite 内存库与独立临时 Redis；不访问业务数据。
 require __DIR__ . '/bootstrap.php';
 
-use app\exception\BusinessException;
+use app\core\exception\BusinessException;
 use app\modules\system\model\SysUser;
 use app\modules\system\service\RoleService;
 use think\facade\Db;

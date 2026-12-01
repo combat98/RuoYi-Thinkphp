@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\generator\controller;
 
-use app\common\auth\TokenService;
-use app\common\swagger\OpenApiBuilder;
+use app\modules\system\security\TokenService;
+use app\modules\generator\openapi\OpenApiBuilder;
 use app\core\BaseController;
 use think\App;
 use think\Response;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 // SQLite 内存库和临时文件缓存；不访问业务数据。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\security\PermissionService;
-use app\exception\BusinessException;
+use app\modules\system\security\PermissionService;
+use app\core\exception\BusinessException;
 use app\modules\system\controller\ConfigController;
 use app\modules\system\controller\MenuController;
 use app\modules\system\controller\RoleController;
@@ -103,6 +103,13 @@ try {
     $users = new UserService();
     $roles = new RoleService();
     $perms = new PermissionService();
+
+    // 两个成员列表都应沿用角色数据范围，迁到 Service 后仍只返回本人。
+    $reader = SysUser::find(4);
+    [$allocated, $allocatedTotal] = $roles->listRoleUsers(4, true, 'reader', 1, 10, $reader);
+    [$unallocated, $unallocatedTotal] = $roles->listRoleUsers(2, false, 'reader', 1, 10, $reader);
+    check($allocatedTotal === 1 && (int) $allocated[0]['user_id'] === 4, '已分配角色用户列表遵守本人数据范围');
+    check($unallocatedTotal === 1 && (int) $unallocated[0]['user_id'] === 4, '未分配角色用户列表遵守本人数据范围');
 
     rejected(fn () => $users->updateAuthRole(2, [2, 10], $operator), '不允许修改自己的角色');
     rejected(fn () => $users->updateAuthRole(2, [], $operator), '不允许修改自己的角色');

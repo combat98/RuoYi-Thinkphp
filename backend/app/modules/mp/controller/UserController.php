@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\mp\controller;
 
-use app\common\attribute\OperLog;
-use app\common\http\CamelCase;
+use app\infrastructure\logging\OperLog;
+use app\common\utils\CamelCase;
 use app\core\BaseController;
 use app\modules\mp\service\MpUserService;
 use app\modules\mp\validate\MpUserValidate;

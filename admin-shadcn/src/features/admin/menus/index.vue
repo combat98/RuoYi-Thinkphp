@@ -2,7 +2,6 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { resources } from '@/features/admin/config/resources'
 import { listRecords } from '@/features/admin/shared/api'
 
 import RecordsPage from '../shared/RecordsPage.vue'
@@ -23,7 +22,7 @@ const extraQuery = computed(() => {
   return { moduleId: Number(activeModuleTab.value) }
 })
 
-/** 打开菜单管理时刷新所属模块下拉与 Tab。 */
+/** 打开菜单管理时刷新模块 Tab，新增默认归属当前 Tab。 */
 async function loadModuleOptions() {
   try {
     const response = await listRecords('/system/module', {
@@ -32,13 +31,6 @@ async function loadModuleOptions() {
       status: '0',
     })
     const rows = (response as { rows?: Array<{ moduleId: number | string, moduleName: string }> }).rows || []
-    const field = resources.menus.fields.find(item => item.name === 'moduleId')
-    if (field) {
-      field.options = rows.map(row => ({
-        value: String(row.moduleId),
-        label: row.moduleName,
-      }))
-    }
     moduleTabs.value = rows.map(row => ({
       value: String(row.moduleId),
       label: row.moduleName,

@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
 
-use app\exception\BusinessException;
-use app\modules\system\service\SchemaUpgradeService;
+use app\core\exception\BusinessException;
+use app\infrastructure\database\SchemaUpgradeService;
 use think\facade\Db;
 
 // 仅在显式提供测试实例 DSN 时运行；始终创建独立随机数据库，禁止复用业务库名。

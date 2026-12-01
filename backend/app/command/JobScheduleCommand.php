@@ -24,7 +24,7 @@ class JobScheduleCommand extends Command
     protected function execute(Input $input, Output $output)
     {
         $once = (bool) $input->getOption('once');
-        $service = new JobService();
+        $service = $this->app->make(JobService::class);
         $output->writeln('<info>Job scheduler started</info>');
         $lastSec = -1;
         while (true) {

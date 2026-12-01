@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\command;
 
-use app\common\excel\ExcelExport;
+use app\infrastructure\excel\ExcelExport;
 use think\console\Command;
 use think\console\Input;
 use think\console\input\Option;

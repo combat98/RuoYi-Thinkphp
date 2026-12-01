@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-use app\middleware\AuthMiddleware;
-use app\middleware\OperLogMiddleware;
-use app\middleware\PermissionMiddleware as Perm;
+use app\modules\system\middleware\AuthMiddleware;
+use app\infrastructure\logging\OperLogMiddleware;
+use app\modules\system\middleware\PermissionMiddleware as Perm;
 use app\modules\generator\controller\GenController;
 use app\modules\generator\controller\SwaggerController;
 use think\facade\Route;

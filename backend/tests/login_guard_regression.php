@@ -4,7 +4,7 @@ declare(strict_types=1);
 // SQLite 内存库、临时文件缓存与独立 Redis；不访问业务数据。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\auth\LoginGuard;
+use app\modules\system\security\LoginGuard;
 use think\facade\Cache;
 use think\facade\Db;
 

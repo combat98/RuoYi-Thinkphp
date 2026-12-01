@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\system\controller;
 
-use app\common\attribute\OperLog;
-use app\common\http\CamelCase;
-use app\exception\BusinessException;
+use app\infrastructure\logging\OperLog;
+use app\common\utils\CamelCase;
+use app\core\exception\BusinessException;
 use app\core\BaseController;
 use think\App;
 use app\modules\system\service\PostService;

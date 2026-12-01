@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\system\model;
 
-use app\core\BaseModel;
+use app\infrastructure\database\BaseModel;
 
 class SysModule extends BaseModel
 {

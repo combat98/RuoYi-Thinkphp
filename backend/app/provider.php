@@ -1,6 +1,6 @@
 <?php
-use app\core\ExceptionHandle;
-use app\core\Request;
+use app\core\exception\ExceptionHandle;
+use app\core\http\Request;
 
 // 容器 Provider 定义
 return [

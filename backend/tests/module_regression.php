@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
 
-use app\common\security\MenuBuilder;
-use app\common\security\PermissionService;
+use app\modules\system\support\MenuBuilder;
+use app\modules\system\security\PermissionService;
 use app\modules\system\model\SysModule;
 use app\modules\system\model\SysUser;
 use app\modules\system\service\ModuleService;

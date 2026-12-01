@@ -4,8 +4,8 @@ declare(strict_types=1);
 // 内存库与临时缓存；不访问业务数据。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\auth\LoginGuard;
-use app\core\Request as AppRequest;
+use app\modules\system\security\LoginGuard;
+use app\core\http\Request as AppRequest;
 use app\modules\system\controller\NoticeController;
 use app\modules\system\model\SysUser;
 use think\facade\Db;

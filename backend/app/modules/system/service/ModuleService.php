@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\system\service;
 
-use app\common\http\AuditFields;
-use app\exception\BusinessException;
+use app\common\utils\AuditFields;
+use app\core\exception\BusinessException;
 use app\core\BaseService;
 use app\modules\system\model\SysMenu;
 use app\modules\system\model\SysModule;

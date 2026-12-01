@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\system\controller;
 
-use app\common\attribute\OperLog;
+use app\infrastructure\logging\OperLog;
 use app\core\BaseController;
 
 /**

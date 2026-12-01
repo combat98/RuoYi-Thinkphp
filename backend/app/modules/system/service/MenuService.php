@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace app\modules\system\service;
 
-use app\common\http\AuditFields;
-use app\common\security\MenuBuilder;
-use app\common\security\PermissionService;
-use app\common\security\TreeTraversal;
-use app\exception\BusinessException;
+use app\common\utils\AuditFields;
+use app\modules\system\support\MenuBuilder;
+use app\modules\system\security\PermissionService;
+use app\common\utils\TreeTraversal;
+use app\core\exception\BusinessException;
 use app\core\BaseService;
 use app\modules\system\model\SysMenu;
 use app\modules\system\model\SysUser;

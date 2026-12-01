@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\command;
 
-use app\exception\BusinessException;
-use app\modules\system\service\SchemaUpgradeService;
+use app\core\exception\BusinessException;
+use app\infrastructure\database\SchemaUpgradeService;
 use think\console\Command;
 use think\console\Input;
 use think\console\Output;
@@ -20,7 +20,7 @@ class DbUpgradeCommand extends Command
     protected function execute(Input $input, Output $output): int
     {
         try {
-            $versions = (new SchemaUpgradeService())->upgrade();
+            $versions = $this->app->make(SchemaUpgradeService::class)->upgrade();
             $output->writeln($versions === [] ? '数据库已是最新版本。' : '升级完成：' . implode('、', $versions));
             return 0;
         } catch (\Throwable $exception) {

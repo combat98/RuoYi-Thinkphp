@@ -4,7 +4,7 @@ declare(strict_types=1);
 // SQLite 内存库与临时文件缓存；不访问业务数据、不启动业务调度进程。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\job\QuartzCron;
+use app\modules\monitor\scheduler\QuartzCron;
 use app\modules\monitor\model\SysJob;
 use app\modules\monitor\service\JobService;
 use think\facade\Db;
@@ -32,7 +32,7 @@ try {
     $next = (new QuartzCron('0 0 12 * * ?'))->next($after);
     check($next instanceof DateTimeImmutable && $next->format('Y-m-d H:i:s') === '2026-01-01 12:00:00',
         '带微秒的 after 仍能计算下次执行时间');
-    $cronSrc = file_get_contents(dirname(__DIR__) . '/app/common/job/QuartzCron.php');
+    $cronSrc = file_get_contents((new ReflectionClass(QuartzCron::class))->getFileName());
     check($cronSrc !== false && !str_contains($cronSrc, '->setMicrosecond'), 'QuartzCron 不调用 PHP 8.4 专有 setMicrosecond');
 
     // 2) 步长 0 必须拒绝，不能静默变成每秒

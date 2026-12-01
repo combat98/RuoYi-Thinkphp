@@ -3,15 +3,15 @@ declare(strict_types=1);
 
 namespace app\modules\auth\service;
 
-use app\common\auth\AddressUtils;
-use app\common\auth\CaptchaService;
-use app\common\auth\LoginGuard;
-use app\common\auth\Password;
-use app\common\auth\TokenService;
-use app\common\security\MenuBuilder;
-use app\common\security\PermissionService;
+use app\infrastructure\http\AddressUtils;
+use app\modules\auth\service\CaptchaService;
+use app\modules\system\security\LoginGuard;
+use app\modules\system\security\Password;
+use app\modules\system\security\TokenService;
+use app\modules\system\support\MenuBuilder;
+use app\modules\system\security\PermissionService;
 use app\core\BaseService;
-use app\modules\monitor\model\SysLogininfor;
+use app\infrastructure\logging\model\SysLogininfor;
 use app\modules\system\model\SysConfig;
 use app\modules\system\model\SysRole;
 use app\modules\system\model\SysUser;

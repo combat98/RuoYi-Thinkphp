@@ -31,7 +31,7 @@ class JobRunCommand extends Command
             return 1;
         }
         try {
-            (new JobService())->runDispatched($job);
+            $this->app->make(JobService::class)->runDispatched($job);
             $output->writeln('<info>ok</info>');
             return 0;
         } catch (\Throwable $e) {

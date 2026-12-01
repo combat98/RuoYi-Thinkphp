@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\monitor\model;
 
-use app\core\BaseModel;
+use app\infrastructure\database\BaseModel;
 
 class SysJobLog extends BaseModel
 {

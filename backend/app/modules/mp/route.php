@@ -1,19 +1,19 @@
 <?php
 declare(strict_types=1);
 
-use app\middleware\PermissionMiddleware as Perm;
+use app\modules\system\middleware\PermissionMiddleware as Perm;
 use app\modules\mp\controller\AuthController;
 use app\modules\mp\controller\UserController;
 use think\facade\Route;
 
-Route::post('mp/login', AuthController::class . '@login')->middleware(\app\middleware\MpLoginThrottleMiddleware::class);
+Route::post('mp/login', AuthController::class . '@login')->middleware(\app\modules\mp\middleware\MpLoginThrottleMiddleware::class);
 Route::group(function () {
     Route::get('mp/user/info', AuthController::class . '@info');
     Route::put('mp/user/profile', AuthController::class . '@updateProfile');
     Route::post('mp/user/avatar', AuthController::class . '@uploadAvatar');
     Route::post('mp/user/phone', AuthController::class . '@bindPhone');
     Route::post('mp/logout', AuthController::class . '@logout');
-})->middleware(\app\middleware\MpAuthMiddleware::class);
+})->middleware(\app\modules\mp\middleware\MpAuthMiddleware::class);
 
 // 后台管理使用 sys_user JWT；不能用小程序令牌访问。
 Route::group(function () {
@@ -22,4 +22,4 @@ Route::group(function () {
     Route::put('mp/user', UserController::class . '@edit')->middleware(Perm::class, 'mp:user:edit');
     Route::delete('mp/user/:mpUserIds', UserController::class . '@remove')->pattern(['mpUserIds' => '\d+(,\d+)*'])->middleware(Perm::class, 'mp:user:remove');
     Route::get('mp/user/:mpUserId', UserController::class . '@getInfo')->pattern(['mpUserId' => '\d+'])->middleware(Perm::class, 'mp:user:query');
-})->middleware([\app\middleware\AuthMiddleware::class, \app\middleware\OperLogMiddleware::class]);
+})->middleware([\app\modules\system\middleware\AuthMiddleware::class, \app\infrastructure\logging\OperLogMiddleware::class]);

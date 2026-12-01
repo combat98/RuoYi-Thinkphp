@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace app\modules\generator\service;
 
-use app\common\database\PostgresCatalog;
-use app\common\gen\GenCodeBuilder;
-use app\common\gen\GenUtils;
-use app\exception\BusinessException;
+use app\infrastructure\database\PostgresCatalog;
+use app\modules\generator\support\GenCodeBuilder;
+use app\modules\generator\support\GenUtils;
+use app\core\exception\BusinessException;
 use app\core\BaseService;
 use app\modules\generator\model\GenTable;
 use app\modules\generator\model\GenTableColumn;

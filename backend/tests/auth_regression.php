@@ -4,8 +4,8 @@ declare(strict_types=1);
 // php tests/auth_regression.php：内存数据库、临时缓存及临时 Redis，不访问业务数据。
 require __DIR__ . '/bootstrap.php';
 
-use app\common\auth\TokenService;
-use app\common\cache\CacheLock;
+use app\modules\system\security\TokenService;
+use app\infrastructure\cache\CacheLock;
 use app\modules\system\model\SysUser;
 use app\modules\system\service\UserService;
 use think\facade\Cache;
@@ -122,7 +122,7 @@ try {
     check($tokens->credentialsMatch($session, SysUser::find(2)), '新会话密码指纹匹配');
     $request = (new think\Request())->withHeader(['authorization' => 'Bearer ' . $current['token']]);
     $app->instance('request', $request);
-    $middleware = new app\middleware\AuthMiddleware();
+    $middleware = new app\modules\system\middleware\AuthMiddleware();
     $next = fn () => json(['code' => 200]);
     check(json_decode($middleware->handle($request, $next)->getContent(), true)['code'] === 200, '有效会话通过实际鉴权中间件');
     Db::name('sys_user')->where('user_id', 2)->update(['password' => password_hash('AnotherPass123!', PASSWORD_BCRYPT)]);

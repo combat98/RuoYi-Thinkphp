@@ -23,15 +23,13 @@ PostgreSQL 使用 `DB_TYPE=pgsql`、`pdo_pgsql`、UTF-8 和 `public` 模式。�
 
 ```text
 app/
-├── controller/       # 参数绑定、校验、HTTP 响应，按 system/monitor/tool/mp 分组
-├── service/          # 业务规则、事务和数据权限，按模块分组
-│   └── install/      # 数据库升级与安装
-├── model/            # Think ORM 模型
-├── validate/         # 请求校验器
-├── middleware/       # 登录、权限、操作日志等
-├── common/           # 可复用的技术能力、代码渲染和工具
-├── core/       # 应用基础类：Request、异常处理、控制器基类等
-└── command/          # 控制台入口
+├── core/             # 认证契约、请求、响应、异常和基础控制器
+├── infrastructure/   # 缓存、数据库、日志、文件、Excel、HTTP 工具
+├── common/utils/     # 无业务模块依赖的辅助函数与工具
+├── modules/          # auth / system / monitor / generator / mp
+├── command/          # 控制台入口
+├── job/              # 队列处理器
+└── *.php             # ThinkPHP 固定应用入口
 route/app.php         # 路由入口：自动加载各模块 route.php / routes/*.php
 config/               # 应用配置
 sql/                  # 新库全量结构与历史补丁
