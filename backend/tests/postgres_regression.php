@@ -142,7 +142,10 @@ try {
     $sql = $generator->preview($tableId)['sql/menu.sql.vm'] ?? '';
     check(str_contains($sql, 'RETURNING menu_id'), '菜单预览采用 PostgreSQL SQL');
     $pdo->exec($sql);
-    check((int) Db::name('sys_menu')->whereLike('perms', '%:widget:%')->count() === 5, '生成的菜单 SQL 可直接执行');
+    $moduleId = (int) Db::name('sys_module')->where('module_code', 'system')->value('module_id');
+    $menuModules = Db::name('sys_menu')->whereLike('perms', '%:widget:%')->column('module_id');
+    check(count($menuModules) === 5 && array_unique(array_map('intval', $menuModules)) === [$moduleId],
+        'PostgreSQL 生成的顶级菜单和四个按钮都归入系统模块');
     check(PostgresCatalog::status()['db'] === $database, '数据库监控能读取当前数据库连接指标');
 } catch (Throwable $exception) {
     fwrite(STDERR, "FAIL: {$exception->getMessage()}\n{$exception->getTraceAsString()}\n");

@@ -5,6 +5,10 @@ require __DIR__ . '/bootstrap.php';
 
 use app\core\exception\BusinessException;
 use app\infrastructure\database\SchemaUpgradeService;
+use app\modules\generator\model\GenTable;
+use app\modules\generator\service\GenService;
+use app\modules\system\model\SysUser;
+use app\modules\system\service\ModuleService;
 use think\facade\Db;
 
 // 仅在显式提供测试实例 DSN 时运行；始终创建独立随机数据库，禁止复用业务库名。
@@ -91,6 +95,40 @@ try {
         $statement->execute([$lock]);
     }
     check($upgrades->upgrade() === [], '升级入口可重复执行且不重复写入版本');
+
+    // 普通编辑和专用状态接口都必须拒绝停用内置模块。
+    $operator = SysUser::find(1);
+    $modules = new ModuleService();
+    $systemId = (int) Db::name('sys_module')->where('module_code', 'system')->value('module_id');
+    foreach ([
+        fn () => $modules->update(['module_id' => $systemId, 'status' => 1], $operator),
+        fn () => $modules->changeStatus($systemId, '1', $operator),
+    ] as $disableSystem) {
+        try {
+            $disableSystem();
+            throw new LogicException('内置系统模块不应被停用');
+        } catch (BusinessException $exception) {
+            check($exception->getMessage() === '内置系统模块不能停用', '停用系统模块的请求被拒绝');
+        }
+    }
+    check((string) $modules->detail($systemId)['status'] === '0', '停用请求失败后系统模块仍可用');
+
+    // 选择业务模块的父菜单后，生成的页面和所有按钮应跟随父菜单归属。
+    $moduleId = Db::name('sys_module')->insertGetId(['module_name' => '业务测试', 'module_code' => 'review_module']);
+    $parentMenuId = Db::name('sys_menu')->insertGetId([
+        'menu_name' => '业务目录', 'menu_type' => 'M', 'module_id' => $moduleId,
+    ]);
+    $pdo->exec('CREATE TABLE review_menu_fixture (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY)');
+    $generator = new GenService();
+    $generator->importTables('review_menu_fixture', 'admin');
+    $table = GenTable::where('table_name', 'review_menu_fixture')->findOrFail();
+    $table->save(['options' => json_encode(['parentMenuId' => $parentMenuId], JSON_THROW_ON_ERROR)]);
+    $pdo->exec($generator->preview((int) $table->table_id)['sql/menu.sql.vm']);
+    $menus = Db::name('sys_menu')->whereLike('perms', '%:fixture:%')->select()->toArray();
+    check(count($menus) === 5 && array_unique(array_map('intval', array_column($menus, 'module_id'))) === [(int) $moduleId],
+        'MySQL 生成的菜单和按钮继承父菜单的业务模块');
+    $page = array_values(array_filter($menus, static fn (array $menu): bool => $menu['menu_type'] === 'C'))[0];
+    check((int) $page['parent_id'] === (int) $parentMenuId, '生成页面保持所选上级菜单');
 } catch (Throwable $exception) {
     fwrite(STDERR, "FAIL: {$exception->getMessage()}\n{$exception->getTraceAsString()}\n");
     $exit = 1;

@@ -65,6 +65,7 @@ class ModuleService extends BaseService
             throw new BusinessException('模块不存在');
         }
         $payload = array_intersect_key($data, array_flip(self::WRITE_FIELDS));
+        $this->assertStatusAllowed($module, (string) ($payload['status'] ?? ''));
         // 内置系统模块编码不可更改，避免前端与升级脚本失效
         if (($module->module_code ?? '') === 'system') {
             $payload['module_code'] = 'system';
@@ -78,10 +79,16 @@ class ModuleService extends BaseService
         if (!$module) {
             throw new BusinessException('模块不存在');
         }
+        $this->assertStatusAllowed($module, $status);
+        $module->save(AuditFields::mergeUpdate(['status' => $status], (string) $operator->user_name));
+    }
+
+    /** 编辑和状态切换都要保护默认导航模块，允许重新启用已停用的历史记录。 */
+    private function assertStatusAllowed(SysModule $module, string $status): void
+    {
         if (($module->module_code ?? '') === 'system' && $status === '1') {
             throw new BusinessException('内置系统模块不能停用');
         }
-        $module->save(AuditFields::mergeUpdate(['status' => $status], (string) $operator->user_name));
     }
 
     public function remove(array $ids, SysUser $operator): void

@@ -797,18 +797,29 @@ VUE;
         $menuName = GenUtils::escapeSqlLiteral($this->functionName);
         $menuRemark = GenUtils::escapeSqlLiteral($this->functionName . '菜单');
 
+        // 优先沿用父菜单的业务模块。顶级菜单或公共父菜单下的页面归入系统模块，便于后台维护。
+        $moduleIdSql = <<<SQL
+COALESCE(
+    (SELECT NULLIF(module_id, 0) FROM sys_menu WHERE menu_id = {$parentId}),
+    (SELECT module_id FROM sys_module WHERE module_code = 'system')
+)
+SQL;
+
         if ($this->databaseType === 'pgsql') {
             // 直接使用新增菜单返回的 ID，确保按钮挂到同一语句创建的菜单下。
             return <<<SQL
 -- {$this->functionName}菜单
 WITH parent_menu AS (
-    INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark)
-    VALUES ('{$menuName}', {$parentId}, 1, '{$path}', '{$component}', 1, 0, 'C', '0', '0', '{$perm}:list', '#', 'admin', CURRENT_TIMESTAMP, '{$menuRemark}')
-    RETURNING menu_id
+    INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache,
+                          menu_type, visible, status, perms, icon, create_by, create_time, remark, module_id)
+    VALUES ('{$menuName}', {$parentId}, 1, '{$path}', '{$component}', 1, 0,
+            'C', '0', '0', '{$perm}:list', '#', 'admin', CURRENT_TIMESTAMP, '{$menuRemark}', {$moduleIdSql})
+    RETURNING menu_id, module_id
 )
-INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark)
+INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache,
+                      menu_type, visible, status, perms, icon, create_by, create_time, remark, module_id)
 SELECT button.name, parent_menu.menu_id, button.order_num, '#', '', 1, 0, 'F', '0', '0',
-       button.permission, '#', 'admin', CURRENT_TIMESTAMP, ''
+       button.permission, '#', 'admin', CURRENT_TIMESTAMP, '', parent_menu.module_id
 FROM parent_menu
 CROSS JOIN (VALUES
     ('{$menuName}查询', 1, '{$perm}:query'),
@@ -821,15 +832,20 @@ SQL;
 
         return <<<SQL
 -- {$this->functionName}菜单
-INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark)
-VALUES ('{$menuName}', {$parentId}, 1, '{$path}', '{$component}', 1, 0, 'C', '0', '0', '{$perm}:list', '#', 'admin', sysdate(), '{$menuRemark}');
+SET @moduleId = {$moduleIdSql};
+INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache,
+                      menu_type, visible, status, perms, icon, create_by, create_time, remark, module_id)
+VALUES ('{$menuName}', {$parentId}, 1, '{$path}', '{$component}', 1, 0,
+        'C', '0', '0', '{$perm}:list', '#', 'admin', sysdate(), '{$menuRemark}', @moduleId);
 
 SET @parentId = LAST_INSERT_ID();
-INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark) VALUES
-('{$menuName}查询', @parentId, 1, '#', '', 1, 0, 'F', '0', '0', '{$perm}:query', '#', 'admin', sysdate(), ''),
-('{$menuName}新增', @parentId, 2, '#', '', 1, 0, 'F', '0', '0', '{$perm}:add', '#', 'admin', sysdate(), ''),
-('{$menuName}修改', @parentId, 3, '#', '', 1, 0, 'F', '0', '0', '{$perm}:edit', '#', 'admin', sysdate(), ''),
-('{$menuName}删除', @parentId, 4, '#', '', 1, 0, 'F', '0', '0', '{$perm}:remove', '#', 'admin', sysdate(), '');
+INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component, is_frame, is_cache,
+                      menu_type, visible, status, perms, icon, create_by, create_time, remark, module_id)
+VALUES
+('{$menuName}查询', @parentId, 1, '#', '', 1, 0, 'F', '0', '0', '{$perm}:query', '#', 'admin', sysdate(), '', @moduleId),
+('{$menuName}新增', @parentId, 2, '#', '', 1, 0, 'F', '0', '0', '{$perm}:add', '#', 'admin', sysdate(), '', @moduleId),
+('{$menuName}修改', @parentId, 3, '#', '', 1, 0, 'F', '0', '0', '{$perm}:edit', '#', 'admin', sysdate(), '', @moduleId),
+('{$menuName}删除', @parentId, 4, '#', '', 1, 0, 'F', '0', '0', '{$perm}:remove', '#', 'admin', sysdate(), '', @moduleId);
 SQL;
     }
 
